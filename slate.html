@@ -1726,6 +1726,52 @@
     .week-cal-scroll { overflow: visible; }
   }
 
+  .wiz-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wiz-cards button { padding: 12px; border-radius: 12px; background: var(--field-bg); text-align: left; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .today-grid.is-essentials #card-journal { grid-column: span 8; }
+
+  @media (max-width: 1180px) {
+    .card-head { flex-wrap: wrap; }
+    .card-head h3 { flex: 1 1 auto; max-width: calc(100% - 38px); white-space: normal; }
+  }
+
+  /* Tablet: whole rows, and every tab keeps its name */
+  @media (max-width: 1180px) and (min-width: 781px) {
+    #card-top3, #card-streaks { grid-column: span 6; }
+    #card-journal { grid-column: span 12; }
+    .today-grid.is-essentials #card-journal { grid-column: span 6; }
+  }
+  @media (max-width: 1100px) and (min-width: 781px) {
+    .nav-tab { flex-direction: column; gap: 3px; padding: 7px 9px; border-radius: 15px; font-size: 11px; }
+    .nav-tab:not(.active) span { display: block; }
+    .pill-nav { border-radius: 20px; }
+  }
+  @media (max-width: 880px) and (min-width: 781px) { .brand-word { display: none; } }
+
+  @media (max-width: 780px) {
+    .today-grid.is-essentials #card-journal { grid-column: 1 / -1; }
+    .modal-sheet .btn { white-space: normal; padding-top: 8px; padding-bottom: 8px; }
+    .week-habit-matrix { grid-template-columns: minmax(0, 1fr) repeat(7, 24px); gap: 9px 4px; }
+    .week-habit-matrix > span { white-space: normal !important; font-size: 13px; line-height: 1.25; }
+    .flex-wrap > .flex-1:has(> .card-head) { flex-basis: 100%; }
+    .mono-lbl, .tl-period, .badge-mono, .nav-tab, .sleep-col span, .signal-scale button span, .week-cal .day-hdr span, .week-cal .hour-lbl, .cal-block small, .meta-chip, .mo-dow, .mo-more, .mo-cell .mo-ev, .weekday-pills button, .week-habit-matrix .m-hdr { font-size: 11px !important; }
+    .signal-scale button span { letter-spacing: -0.02em; }
+    body:has(> .floating-pop) .slate-toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+    .setting-row > input, .setting-row > .seg-group { flex-shrink: 0; }
+  }
+  @media (max-width: 350px) {
+    .bento-card { padding: 15px; }
+    .week-habit-matrix { gap: 9px 2px; grid-template-columns: minmax(0, 1fr) repeat(7, 22px); }
+    .week-habit-matrix .chk-circle { width: 21px; height: 21px; }
+    .brand-word { display: none; }
+  }
+
+  @media print {
+    html, body { background: #FFFFFF !important; color-scheme: light !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    #card-water, #card-plan:not(:has(.tl-slot)), .sh-pill-btn, .chip-btn, .hide-print { display: none !important; }
+  }
+
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.25s;
@@ -2022,21 +2068,83 @@
     return toIsoDate(candidate);
   }
 
+  function nextDowIso(word, fromDay) {
+    const idx = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(word.slice(0, 3).toLowerCase());
+    return toIsoDate(shiftDate(fromDay, (idx - fromDay.getDay() + 7) % 7));
+  }
+
   function parseNaturalEntry(rawLine, refDate) {
     const anchor = refDate || nowDate();
     const baseToday = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
     let working = " " + String(rawLine || "").replace(/\s+/g, " ").trim() + " ";
-    const parsed = { title: "", date: null, time: null, duration: null, repeatDays: null, entryType: "task", dateGiven: false, weekdayGiven: false };
+    const parsed = { title: "", date: null, time: null, duration: null, repeatDays: null, entryType: "task", dateGiven: false, weekdayGiven: false, endDate: null };
     if (!working.trim()) return parsed;
 
     const extract = (regex, handler) => {
       let matched = false;
-      working = working.replace(regex, function() {
+      working = working.replace(regex, function(full) {
+        const out = handler ? handler.apply(null, arguments) : " ";
+        if (out === full) return full;
         matched = true;
-        return handler ? (handler.apply(null, arguments) || " ") : " ";
+        return out || " ";
       });
       return matched;
     };
+
+    /* Words like "sun", "sat" and "may" are only dates when they sit where a date sits:
+       first or last on the line, beside a time, or after on, next, this, by or every. */
+    const TIME_MARK = "\u0001";
+    const SUN_SAT_WORDS = /^\s*(?:cream|screen|hat|lotion|block|glasses|dress|tan|lamp|burn|nav|test|tests|exam|exams|prep|score|scores)\b/i;
+    const sitsLikeDate = (at, len) => {
+      const before = working.slice(0, at).replace(/[\s,.]+$/, "");
+      const after = working.slice(at + len).replace(/^[\s,.]+/, "");
+      if (SUN_SAT_WORDS.test(after)) return false;
+      if (/(?:^|\s)(?:the|a|in)$/i.test(before)) return false;
+      return !before.trim() || !after || before.endsWith(TIME_MARK) || after[0] === TIME_MARK ||
+        /(?:^|\s)(?:on|next|this|by|every|due|until)$/i.test(before);
+    };
+    const DOW_BEFORE = new RegExp("(^|\\s)(?:on\\s)?" + NL_DOW_PAT + "[\\s,.\\u0001]*$", "i");
+    const DOW_AFTER = new RegExp("^[\\s,.]*\\(?" + NL_DOW_PAT + "\\)?(?=[\\s,.])", "i");
+    const extractDate = (regex, isLoose, handler, dropWeekday) => {
+      const hits = Array.from(working.matchAll(new RegExp(regex.source, "ig")));
+      for (const m of hits) {
+        const lead = m[0].match(/^\s(?:(?:on|next|this)\s)*/i)[0];
+        if (isLoose(m) && lead.trim() === "" && !sitsLikeDate(m.index, m[0].length)) continue;
+        const before = working;
+        if (handler.apply(null, m) === false) continue;
+        let head = before.slice(0, m.index);
+        let tail = before.slice(m.index + m[0].length);
+        if (dropWeekday) {
+          if (!/\s(?:the|a|in)\s\S+$/i.test(head)) head = head.replace(DOW_BEFORE, (hit, gap) => gap + (hit.includes(TIME_MARK) ? TIME_MARK : ""));
+          tail = tail.replace(DOW_AFTER, (hit, wd, at) => (SUN_SAT_WORDS.test(tail.slice(at + hit.length)) ? hit : " "));
+        }
+        working = head + " " + tail;
+        return true;
+      }
+      return false;
+    };
+    const monthIsWord = (w) => /^(?:mar|march|may)$/i.test(w);
+
+    /* Time range: "2-3pm", "10 to 11:30am", "14:00-15:30" */
+    const setRange = (startM, endM) => {
+      parsed.time = fromMinutes(startM);
+      parsed.duration = endM > startM ? endM - startM : endM + 1440 - startM;
+      return " " + TIME_MARK + " ";
+    };
+    extract(/\s(?:from\s)?(\d{1,2})(?:[:.](\d{2}))?\s?([ap])?\.?m?\.?\s?(?:-|\u2013|\u2014|to|until|till)\s?(\d{1,2})(?:[:.](\d{2}))?\s?([ap])\.?m\.?(?=[\s,.])/i, function(full, h1, m1, a1, h2, m2, a2) {
+      if (+h1 < 1 || +h1 > 12 || +h2 < 1 || +h2 > 12 || +(m1 || 0) > 59 || +(m2 || 0) > 59) return full;
+      const mins = (h, m, a) => ((+h % 12) + (/p/i.test(a) ? 12 : 0)) * 60 + (+m || 0);
+      const endM = mins(h2, m2, a2);
+      let startM = mins(h1, m1, a1 || a2);
+      if (!a1 && startM >= endM) startM = mins(h1, m1, /p/i.test(a2) ? "a" : "p");
+      return startM === endM ? full : setRange(startM, endM);
+    });
+    if (!parsed.time) {
+      extract(/\s(?:from\s)?([01]?\d|2[0-3]):([0-5]\d)\s?(?:-|\u2013|\u2014|to|until|till)\s?([01]?\d|2[0-3]):([0-5]\d)(?=[\s,.])/i, function(full, h1, m1, h2, m2) {
+        const startM = +h1 * 60 + +m1, endM = +h2 * 60 + +m2;
+        return startM === endM ? full : setRange(startM, endM);
+      });
+    }
 
     /* Duration: "for 90m", "for 1.5 hours", "45 min" */
     extract(/\s(?:for\s)?(\d+(?:\.\d+)?)\s?(h|hr|hrs|hour|hours|m|min|mins|minute|minutes)\b/i, function(_, amt, unit) {
@@ -2044,21 +2152,21 @@
     });
 
     /* Clock Time: "2:30pm", "14:00", "noon", "at 4" */
-    if (!extract(/\s(?:at\s|@\s?)?(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm|a\.m\.|p\.m\.)(?=[\s,.])/i, function(_, hh, mm, mer) {
+    if (!parsed.time && !extract(/\s(?:at\s|@\s?)?(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm|a\.m\.|p\.m\.)(?=[\s,.])/i, function(_, hh, mm, mer) {
       let hr = parseInt(hh, 10) % 12;
       if (/^p/i.test(mer)) hr += 12;
-      parsed.time = pad2(hr) + ":" + (mm || "00");
+      parsed.time = pad2(hr) + ":" + (mm || "00"); return " " + TIME_MARK + " ";
     })) {
       if (!extract(/\s(?:at\s|@\s?)?([01]?\d|2[0-3]):([0-5]\d)(?=[\s,.])/, function(_, hh, mm) {
-        parsed.time = pad2(parseInt(hh, 10)) + ":" + mm;
+        parsed.time = pad2(parseInt(hh, 10)) + ":" + mm; return " " + TIME_MARK + " ";
       })) {
-        if (!extract(/\s(?:at\s)?(noon|midday)(?=[\s,.])/i, function() { parsed.time = "12:00"; })) {
-          if (!extract(/\s(?:at\s)?midnight(?=[\s,.])/i, function() { parsed.time = "00:00"; })) {
+        if (!extract(/\s(?:at\s)?(noon|midday)(?=[\s,.])/i, function() { parsed.time = "12:00"; return " " + TIME_MARK + " "; })) {
+          if (!extract(/\s(?:at\s)?midnight(?=[\s,.])/i, function() { parsed.time = "00:00"; return " " + TIME_MARK + " "; })) {
             extract(/\s(?:at|@)\s?(\d{1,2})(?=[\s,.])/i, function(full, hh) {
               let hr = parseInt(hh, 10);
               if (hr > 23) return full;
               if (hr >= 1 && hr <= 6) hr += 12;
-              parsed.time = pad2(hr) + ":00";
+              parsed.time = pad2(hr) + ":00"; return " " + TIME_MARK + " ";
             });
           }
         }
@@ -2097,29 +2205,39 @@
         if (!parsed.time) parsed.time = "20:00";
       } else if (extract(/\s(tomorrow|tmrw|tmr)(?=[\s,.])/i)) {
         parsed.date = toIsoDate(shiftDate(baseToday, 1));
-      } else if (extract(new RegExp("\\s(?:on\\s)?" + NL_MON_PAT + "\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s(\\d{4}))?(?=[\\s,.])", "i"), function(_, mo, dd, yy) {
+      } else if (extractDate(new RegExp("\\s(?:on\\s)?" + NL_MON_PAT + "\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?\\s?(?:-|\\u2013|to|until|till|through)\\s?(?:" + NL_MON_PAT + "\\.?\\s)?(\\d{1,2})(?:st|nd|rd|th)?(?=[\\s,.])"), () => false, function(_, mo, dd, mo2, dd2) {
+        parsed.date = resolveMonthDay(mo, dd, null, baseToday);
+        parsed.endDate = resolveMonthDay(mo2 || mo, dd2, null, fromIsoDate(parsed.date));
+      }, true)) {
+        /* matched date range */
+      } else if (extractDate(new RegExp("\\s(?:on\\s)?" + NL_MON_PAT + "\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s(\\d{4}))?(?=[\\s,.])"), (m) => monthIsWord(m[1]), function(_, mo, dd, yy) {
+        if (+dd < 1 || +dd > 31) return false;
         parsed.date = resolveMonthDay(mo, dd, yy, baseToday);
-      })) {
+      }, true)) {
         /* matched month-day */
-      } else if (extract(new RegExp("\\s(?:on\\s)?(?:the\\s)?(\\d{1,2})(?:st|nd|rd|th)?\\s(?:of\\s)?" + NL_MON_PAT + "\\.?(?:,?\\s(\\d{4}))?(?=[\\s,.])", "i"), function(_, dd, mo, yy) {
+      } else if (extractDate(new RegExp("\\s(?:on\\s)?(?:the\\s)?(\\d{1,2})(?:st|nd|rd|th)?\\s(?:of\\s)?" + NL_MON_PAT + "\\.?(?:,?\\s(\\d{4}))?(?=[\\s,.])"), (m) => monthIsWord(m[2]), function(_, dd, mo, yy) {
+        if (+dd < 1 || +dd > 31) return false;
         parsed.date = resolveMonthDay(mo, dd, yy, baseToday);
-      })) {
+      }, true)) {
         /* matched day-month */
-      } else if (extract(/\s(?:on\s)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=[\s,.])/, function(full, mm, dd, yy) {
+      } else if (extractDate(/\s(?:on\s)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=[\s,.])/, (m) => !m[3] && /^(?:1\/[2348]|2\/3|3\/4)$/.test(m[1] + "/" + m[2]), function(_, mm, dd, yy) {
         const mNum = parseInt(mm, 10), dNum = parseInt(dd, 10);
-        if (mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31) return full;
+        if (mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31) return false;
         let yr = yy ? parseInt(yy.length === 2 ? "20" + yy : yy, 10) : baseToday.getFullYear();
         let dt = new Date(yr, mNum - 1, dNum);
         if (!yy && dt < baseToday) dt = new Date(yr + 1, mNum - 1, dNum);
         parsed.date = toIsoDate(dt);
-      })) {
+      }, true)) {
         /* matched numeric date */
-      } else if (extract(new RegExp("\\s(next\\s)?(?:on\\s)?" + NL_DOW_PAT + "(?=[\\s,.])", "i"), function(_, nxt, wd) {
-        const idx = ["sun","mon","tue","wed","thu","fri","sat"].indexOf(wd.slice(0, 3).toLowerCase());
-        let offset = (idx - baseToday.getDay() + 7) % 7;
-        if (nxt) offset += 7;
-        parsed.weekdayGiven = !nxt;
-        parsed.date = toIsoDate(shiftDate(baseToday, offset));
+      } else if (extractDate(new RegExp("\\s(?:on\\s)?" + NL_DOW_PAT + "\\s?(?:-|\\u2013|to|until|till|through)\\s?" + NL_DOW_PAT + "(?=[\\s,.])"), () => false, function(_, wd1, wd2) {
+        parsed.date = nextDowIso(wd1, baseToday);
+        parsed.endDate = nextDowIso(wd2, fromIsoDate(parsed.date));
+      })) {
+        /* matched weekday range */
+      } else if (extractDate(new RegExp("\\s(?:on\\s)?(next\\s|this\\s)?(?:on\\s)?" + NL_DOW_PAT + "(?=[\\s,.])"), (m) => /^(?:sun|sat)$/i.test(m[2]), function(_, lead, wd) {
+        const isNext = /^next/i.test(lead || "");
+        parsed.date = toIsoDate(shiftDate(fromIsoDate(nextDowIso(wd, baseToday)), isNext ? 7 : 0));
+        parsed.weekdayGiven = !isNext;
       })) {
         /* matched weekday */
       }
@@ -2129,9 +2247,11 @@
       const refD = parsed.date ? fromIsoDate(parsed.date) : baseToday;
       parsed.repeatDays = [refD.getDay()];
       parsed.date = null;
+      parsed.endDate = null;
     }
 
     let cleanTitle = working
+      .split(TIME_MARK).join(" ")
       .replace(/\s+/g, " ")
       .trim()
       .replace(/^(?:at|on|and|every|next|for|,|-)\s+/i, "")
@@ -2150,7 +2270,7 @@
 
   /* Task details inside a line: "send invoice by fri !high #work" */
   function extractTaskMeta(rawLine) {
-    const meta = { priority: 0, tag: "", due: null };
+    const meta = { priority: 0, tag: "", due: null, dueTime: null };
     let text = " " + String(rawLine || "").trim() + " ";
     text = text.replace(/\s!(high|medium|med|low)(?=\s)/i, (_, w) => { meta.priority = { h: 3, m: 2, l: 1 }[w[0].toLowerCase()]; return " "; });
     text = text.replace(/\s(!{1,3})(?=\s)/, (_, b) => { meta.priority = b.length; return " "; });
@@ -2158,10 +2278,30 @@
     const m = text.match(/^(.*\S)\s(?:due|by)\s(.+)$/i);
     if (m) {
       const p = parseNaturalEntry("x " + m[2]);
-      if (p.date && p.dateGiven && !p.repeatDays && !p.time && p.title === "X") { meta.due = p.date; text = m[1]; }
+      const rest = p.title === "X" ? "" : (p.title.match(/^X((?:\s(?:for|with|to|and|in|via|at))\s.+)$/i) || [])[1];
+      if (p.date && !p.repeatDays && !p.endDate && !p.duration && rest !== undefined) {
+        meta.due = p.date;
+        meta.dueTime = p.time;
+        text = m[1] + rest;
+      }
     }
     meta.text = text.trim();
     return meta;
+  }
+
+  /* A line typed into the task queue is always a task. A day or time in it becomes the due date;
+     lines that repeat, or that name no day or time, keep their words exactly. */
+  function taskFromLine(rawLine) {
+    const meta = extractTaskMeta(rawLine);
+    const task = { id: makeId(), text: meta.text, done: false, createdOn: todayIso(), priority: meta.priority, due: meta.due, dueTime: meta.dueTime, tag: meta.tag };
+    if (meta.due) {
+      task.text = task.text.charAt(0).toUpperCase() + task.text.slice(1);
+      return task;
+    }
+    if (splitClockList(meta.text)) return task;
+    const p = parseNaturalEntry(meta.text);
+    if (!p.date || p.repeatDays || p.endDate || !p.title) return task;
+    return Object.assign(task, { text: p.title, due: p.date, dueTime: p.time }, p.duration ? { est: p.duration } : {});
   }
 
   /* ============================================================================
@@ -2233,6 +2373,7 @@
   const DEFAULT_CARD_ORDER = [
     "hero", "dump", "top3", "plan", "habits", "water", "sleep", "move", "read", "checkin", "tasks", "streaks", "journal", "compass"
   ];
+  const ESSENTIAL_CARDS = ["hero", "dump", "top3", "plan", "habits", "tasks", "journal"];
   const CARD_TITLES = {
     hero: "Today Ring",
     dump: "Brain Dump & Sorter",
@@ -2298,9 +2439,7 @@
         { id: "hb_read", name: "Read 25 Pages",      mode: "boolean", target: 1,  unit: "",    swatch: "stark",    days: [0,1,2,3,4,5,6] },
         { id: "hb_shut", name: "Digital Sunset 10p", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] }
       ],
-      abstinence: [
-        { id: "ab_1", name: "No phone in bed", startedOn: todayIso(), bestRun: 0, resets: 0 }
-      ],
+      abstinence: [],
       domains: [
         { id: "d1", name: "Body",   score: 6 },
         { id: "d2", name: "Mind",   score: 6 },
@@ -2366,8 +2505,9 @@
   let calResizeState = null;
 
   /* The day shown on Today: the real today unless another day is open */
-  function activeIso() { return viewDayIso || todayIso(); }
-  function activeDate() { return viewDayIso ? fromIsoDate(viewDayIso) : nowDate(); }
+  let lastSeenDay = todayIso();
+  function activeIso() { return viewDayIso || lastSeenDay; }
+  function activeDate() { return activeIso() === todayIso() ? nowDate() : fromIsoDate(activeIso()); }
 
   function peekDay(iso) { return db.days[iso] || createEmptyDayRecord(); }
   function ensureDay(iso) {
@@ -2407,46 +2547,58 @@
     return clamp(Math.round((val / goal) * 100), 0, 100);
   }
 
-  function computeDayScore(iso) {
+  function dayHasActivity(iso) {
     const rec = db.days[iso];
-    if (!rec) return null;
-    const dt = fromIsoDate(iso);
-    const tgt = db.config.targets;
-    const schedHabits = habitsScheduledForDate(dt);
-    const schedEvents = eventsScheduledOn(iso);
-    const activeTop = (rec.top3 || []).filter((t) => t.text && t.text.trim());
-
-    const hasActivity =
-      rec.water > 0 ||
-      rec.sleep != null ||
-      rec.move > 0 ||
-      rec.pages > 0 ||
-      rec.mood > 0 ||
-      (rec.journal && rec.journal.trim()) ||
+    return !!rec && (
+      rec.water > 0 || rec.sleep != null || rec.move > 0 || rec.pages > 0 || rec.mood > 0 || rec.energy > 0 ||
+      !!(rec.journal && rec.journal.trim()) ||
       Object.keys(rec.habitVals || {}).length > 0 ||
       Object.keys(rec.doneEvents || {}).length > 0 ||
-      activeTop.length > 0;
+      (rec.top3 || []).some((t) => t.text && t.text.trim())
+    );
+  }
 
-    if (!hasActivity) return null;
+  /* The score averages the cards in use. Hidden cards never count. Water counts (even at zero)
+     once it has been logged in the two weeks up to that day; sleep, movement and reading count
+     on days they are logged. */
+  function computeDayScore(iso) {
+    if (!dayHasActivity(iso)) return null;
+    const rec = db.days[iso];
+    const dt = fromIsoDate(iso);
+    const tgt = db.config.targets;
+    const shown = (cid) => !db.config.layout.hidden.includes(cid);
+    const schedHabits = shown("habits") ? habitsScheduledForDate(dt) : [];
+    const schedEvents = shown("plan") ? eventsScheduledOn(iso) : [];
+    const activeTop = shown("top3") ? (rec.top3 || []).filter((t) => t.text && t.text.trim()) : [];
 
     const buckets = [];
     if (schedHabits.length) {
-      const hSum = schedHabits.reduce((acc, h) => acc + habitProgressPct(h, iso) / 100, 0);
-      buckets.push(hSum / schedHabits.length);
+      buckets.push(schedHabits.reduce((acc, h) => acc + habitProgressPct(h, iso) / 100, 0) / schedHabits.length);
     }
     if (schedEvents.length) {
       buckets.push(schedEvents.filter((e) => rec.doneEvents && rec.doneEvents[e.id]).length / schedEvents.length);
     }
-    if (activeTop.length) {
-      buckets.push(activeTop.filter((t) => t.done).length / activeTop.length);
-    }
-    if (tgt.water) buckets.push(Math.min(1, (rec.water || 0) / tgt.water));
-    if (rec.sleep != null && tgt.sleep) buckets.push(Math.min(1, rec.sleep / tgt.sleep));
-    if (rec.move > 0 && tgt.move) buckets.push(Math.min(1, rec.move / tgt.move));
-    if (rec.pages > 0 && tgt.pages) buckets.push(Math.min(1, rec.pages / tgt.pages));
+    if (activeTop.length) buckets.push(activeTop.filter((t) => t.done).length / activeTop.length);
+    if (shown("water") && tgt.water && waterInUse(dt)) buckets.push(Math.min(1, (rec.water || 0) / tgt.water));
+    if (shown("sleep") && rec.sleep != null && tgt.sleep) buckets.push(Math.min(1, rec.sleep / tgt.sleep));
+    if (shown("move") && rec.move > 0 && tgt.move) buckets.push(Math.min(1, rec.move / tgt.move));
+    if (shown("read") && rec.pages > 0 && tgt.pages) buckets.push(Math.min(1, rec.pages / tgt.pages));
 
     if (!buckets.length) return null;
     return Math.round((buckets.reduce((a, b) => a + b, 0) / buckets.length) * 100);
+  }
+  function waterInUse(dateObj) {
+    for (let back = 0; back < 14; back++) {
+      const r = db.days[toIsoDate(shiftDate(dateObj, -back))];
+      if (r && r.water > 0) return true;
+    }
+    return false;
+  }
+  function scoreRuleText() {
+    const names = [["habits", "habits"], ["plan", "agenda"], ["top3", "Top 3"], ["water", "water"], ["sleep", "sleep"], ["move", "movement"], ["read", "reading"]]
+      .filter((x) => !db.config.layout.hidden.includes(x[0])).map((x) => x[1]);
+    if (!names.length) return "No scored cards are showing, so there is no daily score.";
+    return "Your score is the average of " + names.join(", ") + ", counting only what you use. Hidden cards never count.";
   }
 
   /* Weekly Grace Shield Habit Streak (Forgives 1 imperfect scheduled day per rolling 7 days) */
@@ -2481,12 +2633,28 @@
   }
 
   /* defaultDate: the day to use when the line names none (adding from a day's agenda) */
+  const CLOCK_PAT = "(?:\\d{1,2}(?:[:.]\\d{2})?\\s?[ap]\\.?m\\b\\.?|(?:[01]?\\d|2[0-3]):[0-5]\\d)";
+  const CLOCK_LIST_RE = new RegExp("(\\s(?:at\\s)?)(" + CLOCK_PAT + "(?:\\s?(?:,\\s?and\\s|,|&|\\+|\\sand\\s)\\s?" + CLOCK_PAT + ")+)(?=[\\s,.]|$)", "i");
+  /* "meds 8am and 8pm" becomes one line for each time; null when there is only one time */
+  function splitClockList(line) {
+    const m = (" " + line).match(CLOCK_LIST_RE);
+    if (!m) return null;
+    return m[2].match(new RegExp(CLOCK_PAT, "ig")).map((t) => (" " + line).replace(m[0], () => m[1] + t).trim());
+  }
+
   function insertQuickEntry(rawText, defaultDate) {
     const meta = extractTaskMeta(rawText);
+    const perTime = meta.due ? null : splitClockList(rawText);
+    if (perTime) {
+      const made = perTime.map((line) => insertQuickEntry(line, defaultDate)).filter(Boolean);
+      return made.length ? Object.assign({}, made[0], { count: made.length }) : null;
+    }
     const item = parseNaturalEntry(meta.text, nowDate());
     if (!item.title) return null;
     if (meta.due || (item.entryType === "task" && !defaultDate)) {
-      const task = { id: makeId(), text: item.title, done: false, createdOn: todayIso(), priority: meta.priority, due: meta.due, tag: meta.tag };
+      const task = taskFromLine(rawText);
+      task.text = item.title;
+      if (item.duration) task.est = item.duration;
       db.tasks.unshift(task);
       return { bucket: "task", record: task };
     }
@@ -2506,6 +2674,13 @@
       startFrom: item.repeatDays ? todayIso() : null
     };
     db.events.push(ev);
+    /* "trip dec 26 to jan 2" fills each day, up to a month */
+    if (item.endDate) {
+      const span = Math.min(diffDays(item.date, item.endDate), 31);
+      for (let i = 1; i <= span; i++) {
+        db.events.push(Object.assign({}, ev, { id: makeId(), date: toIsoDate(shiftDate(fromIsoDate(item.date), i)) }));
+      }
+    }
     const bucket = item.repeatDays ? "repeat" : (targetDate === todayIso() ? "today" : "week");
     return { bucket: bucket, record: ev };
   }
@@ -2716,6 +2891,7 @@
     saveDirty = false;
     const core = coreString();
     if (core !== lastCore) {
+      if (db.isDemo && license.unlocked) db.touched = true;
       const el = document.activeElement;
       const typing = !!el && /^(INPUT|TEXTAREA)$/.test(el.nodeName) && (el.dataset.inp || el.dataset.bed);
       const sameBurst = typing && el === lastTypedEl && Date.now() - lastTypedMs < 5000;
@@ -2798,13 +2974,14 @@
     }
     return false;
   }
+  function isRealBoard() { return !db.isDemo || !!db.touched; }
   function takeSnapshot(reason, core) {
     const text = core || coreString();
-    if (!text || JSON.parse(text).isDemo) return;
+    if (!text || !isRealBoard()) return;
     writeSnapshots([{ at: Date.now(), reason: reason, core: text }].concat(readSnapshots()));
   }
   function takeDailySnapshot(core) {
-    if (!core || db.isDemo) return;
+    if (!core || !isRealBoard()) return;
     const newest = readSnapshots()[0];
     if (newest && toIsoDate(new Date(newest.at)) === todayIso()) return;
     takeSnapshot("Daily", core);
@@ -2901,7 +3078,7 @@
     });
     out.tasks = list(src.tasks).map((t) => Object.assign({}, t, {
       id: cleanId(t.id), text: str(t.text), done: !!t.done,
-      priority: clamp(Math.round(num(t.priority, 0)), 0, 3), due: isoOk(t.due) ? t.due : null
+      priority: clamp(Math.round(num(t.priority, 0)), 0, 3), due: isoOk(t.due) ? t.due : null, dueTime: isoOk(t.due) && timeOk(t.dueTime) ? t.dueTime : null
     }));
     out.events = list(src.events).map((e) => Object.assign({}, e, {
       id: cleanId(e.id), title: str(e.title), date: isoOk(e.date) ? e.date : null,
@@ -2999,6 +3176,54 @@
   function mergeWorkspaces(localRaw, incomingRaw) {
     const a = normalizeDb(deepClone(localRaw));
     const b = normalizeDb(deepClone(incomingRaw));
+    const low = (v) => String(v || "").trim().toLowerCase();
+
+    /* The same habit or block made separately on two devices has two ids. Give the incoming
+       one the local id, then point its history at that id too. Each local item is used once. */
+    const alignIds = (localList, incomingList, keyOf) => {
+      const map = {};
+      const taken = new Set(localList.map((i) => i.id).filter((id) => incomingList.some((i) => i.id === id)));
+      incomingList.forEach((inc) => {
+        if (taken.has(inc.id)) return;
+        const key = keyOf(inc);
+        const twin = key && localList.find((l) => !taken.has(l.id) && keyOf(l) === key);
+        if (!twin) return;
+        taken.add(twin.id);
+        map[inc.id] = twin.id;
+        inc.id = twin.id;
+      });
+      return map;
+    };
+    /* Built-in habits have the same id on every board. If the names differ, they are different
+       habits: the incoming one gets its own id, so neither it nor its history is lost. */
+    const BUILT_IN_HABIT_ID = /^hb_(?:start_\d+|\d+|dw|mob|str|read|shut)$/;
+    const splitMap = {};
+    b.config.habits.forEach((h) => {
+      if (!BUILT_IN_HABIT_ID.test(h.id)) return;
+      const l = a.config.habits.find((x) => x.id === h.id);
+      if (!l || low(l.name) === low(h.name)) return;
+      splitMap[h.id] = makeId();
+      h.id = splitMap[h.id];
+    });
+    const habitMap = alignIds(a.config.habits, b.config.habits, (h) => low(h.name) && low(h.name) + "|" + h.mode);
+    Object.keys(splitMap).forEach((id) => { habitMap[id] = habitMap[splitMap[id]] || splitMap[id]; });
+    const taskMap = alignIds(a.tasks, b.tasks, (t) => low(t.text) && [low(t.text), t.createdOn, t.due].join("|"));
+    b.events.forEach((e) => { if (taskMap[e.taskId]) e.taskId = taskMap[e.taskId]; });
+    const eventMap = alignIds(a.events, b.events, (e) => [low(e.title), e.date, e.time, e.duration, (e.repeatDays || []).slice().sort().join("")].join("|"));
+    alignIds(a.config.abstinence, b.config.abstinence, (c) => low(c.name));
+    alignIds(a.config.goals, b.config.goals, (g) => low(g.title));
+    alignIds(a.notes, b.notes, (n) => (n.title || n.body) && low(n.title) + "|" + n.body);
+    const reKey = (obj, map) => {
+      const out = {};
+      Object.keys(obj).forEach((k) => {
+        const to = map[k] || k;
+        out[to] = typeof obj[k] === "number" ? Math.max(Number(out[to]) || 0, obj[k]) : obj[k];
+      });
+      return out;
+    };
+    Object.values(b.days).forEach((r) => { r.habitVals = reKey(r.habitVals, habitMap); r.doneEvents = reKey(r.doneEvents, eventMap); });
+    b.sessions.forEach((s) => { if (habitMap[s.habitId]) s.habitId = habitMap[s.habitId]; });
+
     const union = (x, y, pick) => {
       const byId = new Map(x.map((i) => [i.id, i]));
       y.forEach((i) => byId.set(i.id, byId.has(i.id) ? pick(byId.get(i.id), i) : i));
@@ -3007,16 +3232,20 @@
     const keepLocal = (l) => l;
     a.tasks = union(a.tasks, b.tasks, (l, r) => (r.done && !l.done ? Object.assign({}, l, { done: true, doneOn: r.doneOn }) : l));
     a.events = union(a.events, b.events, (l, r) => Object.assign({}, l, {
+      startFrom: l.startFrom && r.startFrom && r.startFrom < l.startFrom ? r.startFrom : l.startFrom,
       skipped: Array.from(new Set((l.skipped || []).concat(r.skipped || [])))
     }));
     a.notes = union(a.notes, b.notes, (l, r) => ((r.updatedAt || 0) > (l.updatedAt || 0) ? r : l));
     a.sessions = union(a.sessions, b.sessions, keepLocal);
     a.config.habits = union(a.config.habits, b.config.habits, keepLocal);
-    a.config.abstinence = union(a.config.abstinence, b.config.abstinence, keepLocal);
+    a.config.abstinence = union(a.config.abstinence, b.config.abstinence, (l, r) => {
+      const later = r.resets !== l.resets ? (r.resets > l.resets ? r : l) : (r.startedOn < l.startedOn ? r : l);
+      return Object.assign({}, l, { startedOn: later.startedOn, resets: later.resets, bestRun: Math.max(l.bestRun, r.bestRun) });
+    });
     a.config.goals = union(a.config.goals, b.config.goals, (l, r) => {
       const steps = l.steps.map((s) => ({ text: s.text, done: s.done || r.steps.some((q) => q.text === s.text && q.done) }));
       r.steps.forEach((q) => { if (!steps.some((s) => s.text === q.text)) steps.push(q); });
-      return Object.assign({}, l, { steps: steps });
+      return Object.assign({}, l, { due: l.due || r.due, steps: steps });
     });
     Object.keys(b.reviews).forEach((k) => { a.reviews[k] = Object.assign({}, b.reviews[k], a.reviews[k] || {}); });
     Object.keys(b.days).forEach((iso) => {
@@ -4195,9 +4424,9 @@
             (gap ? '<button type="button" class="btn sm go" data-act="day-today">Back to today</button>' : (hr >= 16 || hr < 4 ? '<button type="button" class="btn sm" data-act="open-shutdown">Close the day</button>' : '')) +
           '</div>' +
         '</div>' +
-        renderRadialRing("hero-score", score, 110, 10,
+        '<div title="' + escHtml(scoreRuleText()) + '">' + renderRadialRing("hero-score", score, 110, 10,
           '<div class="display-num" style="font-size:36px">' + score + '<small>%</small></div>' +
-          '<div class="mono-lbl" style="font-size:9.5px">' + (gap ? DOW_SHORT[d.getDay()].toUpperCase() : "TODAY") + '</div>') +
+          '<div class="mono-lbl" style="font-size:9.5px">' + (gap ? DOW_SHORT[d.getDay()].toUpperCase() : "TODAY") + '</div>') + '</div>' +
       '</div>' +
       '<div>' +
         '<div style="font-size:16.5px;font-weight:700">' + greeting + '</div>' +
@@ -4210,7 +4439,7 @@
     dump() {
       const samples = ["deep work tomorrow 9am for 90m", "mobility every day 7:30am", "send invoice by fri !high"];
       return renderCardHeader("bolt", "Brain Dump & Sorter", "natural language") +
-        '<textarea class="input-field" id="dumpInput" data-preserve rows="3" placeholder="design review thu 2pm for 45m&#10;gym every mon wed fri 7am&#10;order matte notebook"></textarea>' +
+        '<textarea class="input-field" aria-label="Brain Dump" id="dumpInput" data-preserve rows="3" placeholder="design review thu 2pm for 45m&#10;gym every mon wed fri 7am&#10;order matte notebook"></textarea>' +
         '<div class="flex-row flex-wrap" style="gap:6px">' +
           samples.map((s) => '<button type="button" class="chip-btn" data-act="dump-chip" data-sample="' + escHtml(s) + '">+ ' + escHtml(s) + '</button>').join("") +
         '</div>' +
@@ -4280,7 +4509,7 @@
         '<div class="scroll-list" style="flex:1">' +
           (bodyHtml || '<div class="muted-copy" style="padding:10px 0">No timed blocks yet. Type "client sync 2pm for 45m" below.</div>') +
         '</div>' +
-        '<input type="text" class="input-field" data-preserve data-enter="add-today-plan" placeholder="Add block: deep work 11am for 90m">';
+        '<input type="text" class="input-field" data-preserve aria-label="Add a block" data-enter="add-today-plan" placeholder="Add block: deep work 11am for 90m">';
     },
 
     habits() {
@@ -4494,7 +4723,7 @@
               '</button>' +
               '<div style="flex:1;min-width:0">' +
                 '<div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(item.name) + '</div>' +
-                '<div class="mono-lbl" style="margin:2px 0 6px">' + (nextMark - days) + 'd to ' + nextMark + 'd mark // best ' + best + 'd</div>' +
+                '<div class="mono-lbl" style="margin:2px 0 6px">' + (days === 0 ? 'First mark: tomorrow' : (nextMark - days) + ' more to ' + nextMark + ' days') + (best ? ' // best ' + best : '') + '</div>' +
                 '<div class="track-bar"><i ' + tweenStyle("abs_" + item.id, pct) + '></i></div>' +
               '</div>' +
               '<button type="button" class="btn sm" data-act="abst-reset" data-id="' + item.id + '">Reset</button>' +
@@ -4514,7 +4743,7 @@
         .slice(0, 2);
 
       return renderCardHeader("pen", "One-Line Daily Log", "") +
-        '<textarea class="input-field" style="flex:1" rows="2" data-inp="journal-text" placeholder="One sentence worth keeping from today...">' + escHtml(rec.journal) + '</textarea>' +
+        '<textarea class="input-field" style="flex:1" rows="2" aria-label="One-line daily log" data-inp="journal-text" placeholder="One sentence worth keeping from today...">' + escHtml(rec.journal) + '</textarea>' +
         recent.map((k) => {
           const dt = fromIsoDate(k);
           return '<div class="muted-copy" style="font-size:12px"><span class="mono-lbl">' + DOW_SHORT[dt.getDay()].toUpperCase() + " " + dt.getDate() + ':</span> ' + escHtml(db.days[k].journal) + '</div>';
@@ -4595,7 +4824,8 @@
     today() {
       const lay = db.config.layout;
       const visibleCards = lay.order.filter((cid) => TODAY_CARDS[cid] && !lay.hidden.includes(cid));
-      return '<div class="bento-grid">' +
+      const isEssentials = visibleCards.length === ESSENTIAL_CARDS.length && ESSENTIAL_CARDS.every((cid) => visibleCards.includes(cid));
+      return '<div class="bento-grid today-grid' + (isEssentials ? " is-essentials" : "") + '">' +
         visibleCards.map((cid, idx) =>
           '<section class="bento-card ' + (CARD_SPANS[cid] || "span-3") + '" id="card-' + cid + '" style="animation-delay:' + (idx * 30) + 'ms">' +
             TODAY_CARDS[cid]() +
@@ -4693,7 +4923,7 @@
             nowLine +
             positioned.map((p) => {
               const topPx = ((p.st - loHr * 60) / 60) * PX_HR + 6;
-              const htPx = Math.max(22, ((p.en - p.st) / 60) * PX_HR - 3);
+              const htPx = Math.max(22, ((Math.min(p.en, hiHr * 60) - p.st) / 60) * PX_HR - 3);
               const leftCss = "calc(" + ((p.lane / p.totalLanes) * 100) + "% + 3px)";
               const rightCss = "calc(" + (100 - ((p.lane + 1) / p.totalLanes) * 100) + "% + 3px)";
               const done = !!(rec.doneEvents && rec.doneEvents[p.ev.id]);
@@ -4797,8 +5027,9 @@
         const iso = toIsoDate(shiftDate(jan1, i));
         const visible = iso <= cutoffIso;
         const sc = visible ? computeDayScore(iso) : null;
-        if (sc != null) loggedDays++;
-        const lvAttr = sc != null ? (' data-lv="' + sc + '" style="--lv:' + clamp(Math.round((sc - 30) * 1.43), 14, 100) + '"') : '';
+        const active = visible && dayHasActivity(iso);
+        if (active) loggedDays++;
+        const lvAttr = active ? (' data-lv="' + (sc || 0) + '" style="--lv:' + clamp(Math.round((sc - 30) * 1.43), 14, 100) + '"') : '';
         pixelsHtml += '<i' + lvAttr + (iso === tIso ? ' class="is-today"' : '') + ' data-act="open-day" data-iso="' + iso + '" title="' + iso + (sc != null ? (" // " + sc + "%") : "") + '"></i>';
       }
 
@@ -4834,8 +5065,8 @@
       return '<div class="bento-grid">' +
         '<section class="bento-card span-7 featured">' +
           renderCardHeader("compass", "North Star Theme // " + cfg.planYear, "") +
-          '<input type="text" class="year-word-input" data-inp="year-word" value="' + escHtml(cfg.yearWord) + '" placeholder="ONE WORD" maxlength="18">' +
-          '<input type="text" class="underline-input" data-inp="year-why" value="' + escHtml(cfg.yearWhy) + '" placeholder="Why this word? One grounding sentence.">' +
+          '<input type="text" class="year-word-input" aria-label="Word of the year" data-inp="year-word" value="' + escHtml(cfg.yearWord) + '" placeholder="ONE WORD" maxlength="18">' +
+          '<input type="text" class="underline-input" aria-label="Why this word" data-inp="year-why" value="' + escHtml(cfg.yearWhy) + '" placeholder="Why this word? One grounding sentence.">' +
           '<div class="flex-1"></div>' +
           '<div class="flex-row flex-wrap">' +
             '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' Architect ' + cfg.planYear + ' with AI Coach</button>' +
@@ -4856,7 +5087,7 @@
           '<div class="domain-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px">' +
             doms.map((dm, i) =>
               '<div class="domain-row" data-ridx="' + i + '">' +
-                '<input type="text" style="font-weight:700;min-width:0" data-inp="domain-name" data-idx="' + i + '" value="' + escHtml(dm.name) + '">' +
+                '<input type="text" style="font-weight:700;min-width:0" aria-label="Life area ' + (i + 1) + ' name" data-inp="domain-name" data-idx="' + i + '" value="' + escHtml(dm.name) + '">' +
                 '<span class="display-num" style="font-size:24px">' + dm.score + '</span>' +
                 '<div class="pip-strip" data-pidx="' + i + '">' +
                   Array.from({ length: 10 }, (_, k) =>
@@ -4906,7 +5137,7 @@
                 (g.steps || []).map((st, sIdx) =>
                   '<div class="list-row' + (st.done ? " is-done" : "") + '" style="padding:4px 0">' +
                     renderCheckBtn(st.done, "goal-step-toggle", 'data-gid="' + g.id + '" data-sidx="' + sIdx + '"', "gst_" + g.id + "_" + sIdx) +
-                    '<input type="text" class="row-txt" style="font-size:13px" data-inp="goal-step-text" data-gid="' + g.id + '" data-sidx="' + sIdx + '" value="' + escHtml(st.text) + '">' +
+                    '<input type="text" class="row-txt" style="font-size:13px" aria-label="Milestone step" data-inp="goal-step-text" data-gid="' + g.id + '" data-sidx="' + sIdx + '" value="' + escHtml(st.text) + '">' +
                     (st.done ? '' : '<button type="button" class="mini-del" data-act="step-to-today" data-gid="' + g.id + '" data-sidx="' + sIdx + '" title="Add to today\'s Top 3" aria-label="Add to today\'s Top 3">' + svgIcon("sun") + '</button>') +
                     '<button type="button" class="mini-del" aria-label="Delete step" data-act="goal-step-del" data-gid="' + g.id + '" data-sidx="' + sIdx + '">' + svgIcon("close") + '</button>' +
                   '</div>'
@@ -4938,7 +5169,7 @@
               Object.keys(NOTE_TEMPLATES).map((k) => '<option value="' + k + '">' + NOTE_TEMPLATES[k].name + '</option>').join("") + '</select>' +
             '<button type="button" class="icon-btn go sm" data-act="note-add" title="New Note" aria-label="New Note">' + svgIcon("plus") + '</button>' +
           '</div>' +
-          '<input type="text" class="input-field" data-preserve data-inp="note-search" value="' + escHtml(noteSearchQuery) + '" placeholder="Search local vault...">' +
+          '<input type="text" class="input-field" data-preserve aria-label="Search notes" data-inp="note-search" value="' + escHtml(noteSearchQuery) + '" placeholder="Search local vault...">' +
           '<div class="scroll-list" style="flex:1">' +
             (sorted.map((n) =>
               '<button type="button" class="note-nav-btn' + (n.id === db.activeNoteId ? " active" : "") + '" data-act="note-select" data-id="' + n.id + '" data-key="nv_' + n.id + '">' +
@@ -4978,9 +5209,9 @@
         /* 1. Profile & Protocol Rules */
         '<section class="bento-card span-4">' +
           renderCardHeader("sliders", "Workspace & Rules", "") +
-          '<div class="setting-row"><span>Your first name</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" data-inp="cfg-user" value="' + escHtml(cfg.userName) + '" placeholder="Name"></div>' +
-          '<div class="setting-row"><span>Header title</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" data-inp="cfg-title" value="' + escHtml(cfg.workspaceTitle) + '"></div>' +
-          '<div class="setting-row"><span>Planning year</span><input type="number" class="input-field" style="width:96px;padding:6px 10px;text-align:center;font-family:var(--font-mono)" data-inp="cfg-year" value="' + cfg.planYear + '"></div>' +
+          '<div class="setting-row"><span>Your first name</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" aria-label="Your first name" data-inp="cfg-user" value="' + escHtml(cfg.userName) + '" placeholder="Name"></div>' +
+          '<div class="setting-row"><span>Header title</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" aria-label="Header title" data-inp="cfg-title" value="' + escHtml(cfg.workspaceTitle) + '"></div>' +
+          '<div class="setting-row"><span>Planning year</span><input type="number" class="input-field" style="width:96px;padding:6px 10px;text-align:center;font-family:var(--font-mono)" aria-label="Planning year" data-inp="cfg-year" value="' + cfg.planYear + '"></div>' +
           '<div class="setting-row"><span>Week starts on</span>' + buildSeg("weekStart", [[1, "Mon"], [0, "Sun"]], cfg.weekStart) + '</div>' +
           '<div class="setting-row"><span>Clock format</span>' + buildSeg("clockFormat", [[12, "12h"], [24, "24h"]], cfg.clockFormat) + '</div>' +
           '<div class="setting-row"><span>Weekly Grace Shield<small>Forgives 1 off-day per 7 days</small></span>' + switchHtml(cfg.graceShield, "cfg-toggle", 'data-key="graceShield"', "Weekly Grace Shield") + '</div>' +
@@ -4993,24 +5224,24 @@
           '<div class="flex-row flex-wrap" style="gap:10px">' +
             Object.keys(LOOK_PRESETS).map((key) => {
               const p = LOOK_PRESETS[key];
-              return '<button type="button" class="look-swatch-btn' + (lk.preset === key ? " active" : "") + '" data-act="pick-look" data-preset="' + key + '" title="' + p.name + '">' +
+              return '<button type="button" class="look-swatch-btn' + (lk.preset === key ? " active" : "") + '" data-act="pick-look" data-preset="' + key + '" aria-label="' + p.name + '" aria-pressed="' + (lk.preset === key) + '" title="' + p.name + '">' +
                 '<i style="background:' + p.bg + '"></i><i style="background:' + p.accent + '"></i></button>';
             }).join("") +
           '</div>' +
           '<div class="mono-lbl">' + escHtml((LOOK_PRESETS[lk.preset] && LOOK_PRESETS[lk.preset].name) || "Custom Surface") + ' // ' + lk.bg + '</div>' +
           '<div class="setting-row"><span>Match my device<small>Light by day, dark by night, if your device does</small></span>' + switchHtml(lk.auto, "look-auto", "", "Match my device light or dark mode") + '</div>' +
           '<div class="setting-row"><span>Ambient backdrop</span>' + buildSeg("backdrop", [["glow", "Glow"], ["wash", "Wash"], ["flat", "Flat"]], lk.backdrop) + '</div>' +
-          '<div class="setting-row"><span>Card elevation tint</span><input type="range" min="2" max="16" value="' + lk.tint + '" data-inp="look-tint" style="width:140px"></div>' +
-          '<div class="setting-row"><span>Corner radius</span><input type="range" min="0" max="28" value="' + lk.radius + '" data-inp="look-radius" style="width:140px"></div>' +
+          '<div class="setting-row"><span>Card elevation tint</span><input type="range" min="2" max="16" value="' + lk.tint + '" aria-label="Card elevation tint" data-inp="look-tint" style="width:140px"></div>' +
+          '<div class="setting-row"><span>Corner radius</span><input type="range" min="0" max="28" value="' + lk.radius + '" aria-label="Corner radius" data-inp="look-radius" style="width:140px"></div>' +
         '</section>' +
 
         /* 3. Daily Bio Targets */
         '<section class="bento-card span-4">' +
           renderCardHeader("target", "Daily Targets", "") +
-          '<div class="setting-row"><span>Hydration<small>glasses per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="30" data-inp="target-val" data-tkey="water" value="' + tgt.water + '"></div>' +
-          '<div class="setting-row"><span>Sleep<small>hours per night</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="16" step="0.25" data-inp="target-val" data-tkey="sleep" value="' + tgt.sleep + '"></div>' +
-          '<div class="setting-row"><span>Movement<small>' + buildSeg("moveUnit", [["min", "Min"], ["steps", "Steps"]], tgt.moveUnit) + '</small></span><input type="number" class="input-field" style="width:96px;text-align:center;font-family:var(--font-mono)" min="1" data-inp="target-val" data-tkey="move" value="' + tgt.move + '"></div>' +
-          '<div class="setting-row"><span>Reading<small>pages per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="999" data-inp="target-val" data-tkey="pages" value="' + tgt.pages + '"></div>' +
+          '<div class="setting-row"><span>Hydration<small>glasses per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="30" aria-label="Water target, glasses per day" data-inp="target-val" data-tkey="water" value="' + tgt.water + '"></div>' +
+          '<div class="setting-row"><span>Sleep<small>hours per night</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="16" step="0.25" aria-label="Sleep target, hours per night" data-inp="target-val" data-tkey="sleep" value="' + tgt.sleep + '"></div>' +
+          '<div class="setting-row"><span>Movement<small>' + buildSeg("moveUnit", [["min", "Min"], ["steps", "Steps"]], tgt.moveUnit) + '</small></span><input type="number" class="input-field" style="width:96px;text-align:center;font-family:var(--font-mono)" min="1" aria-label="Movement target per day" data-inp="target-val" data-tkey="move" value="' + tgt.move + '"></div>' +
+          '<div class="setting-row"><span>Reading<small>pages per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="999" aria-label="Reading target, pages per day" data-inp="target-val" data-tkey="pages" value="' + tgt.pages + '"></div>' +
         '</section>' +
 
         /* 4. Multi-Mode Greyscale Habits Studio */
@@ -5019,35 +5250,36 @@
           '<div class="scroll-list" style="gap:6px">' +
             cfg.habits.map((h) =>
               '<div class="setting-row" style="flex-wrap:wrap;gap:8px" data-key="hcfg_' + h.id + '">' +
-                '<input type="text" class="input-field" style="flex:1;min-width:150px;padding:7px 10px;font-weight:700" data-inp="habit-rename" data-id="' + h.id + '" value="' + escHtml(h.name) + '">' +
-                '<select class="input-field" style="width:112px;padding:7px 8px;font-size:12px" data-inp="habit-mode" data-id="' + h.id + '">' +
+                '<input type="text" class="input-field" style="flex:1;min-width:150px;padding:7px 10px;font-weight:700" aria-label="Habit name: ' + escHtml(h.name) + '" data-inp="habit-rename" data-id="' + h.id + '" value="' + escHtml(h.name) + '">' +
+                '<select class="input-field" style="width:112px;padding:7px 8px;font-size:12px" aria-label="Type: ' + escHtml(h.name) + '" data-inp="habit-mode" data-id="' + h.id + '">' +
                   '<option value="boolean"' + (h.mode === "boolean" ? " selected" : "") + '>Yes / No</option>' +
                   '<option value="count"' + (h.mode === "count" ? " selected" : "") + '>Count</option>' +
                   '<option value="minutes"' + (h.mode === "minutes" ? " selected" : "") + '>Focus Min</option>' +
                 '</select>' +
                 (h.mode !== "boolean"
-                  ? '<input type="number" class="input-field" style="width:74px;padding:7px 8px;text-align:center;font-family:var(--font-mono)" min="1" max="600" data-inp="habit-target" data-id="' + h.id + '" value="' + h.target + '" title="Daily Goal">'
+                  ? '<input type="number" class="input-field" style="width:74px;padding:7px 8px;text-align:center;font-family:var(--font-mono)" min="1" max="600" aria-label="Daily goal: ' + escHtml(h.name) + '" data-inp="habit-target" data-id="' + h.id + '" value="' + h.target + '" title="Daily Goal">'
                   : '') +
-                '<select class="input-field" style="width:104px;padding:7px 8px;font-family:var(--font-mono);font-size:11.5px" data-inp="habit-swatch" data-id="' + h.id + '">' +
+                '<select class="input-field" style="width:104px;padding:7px 8px;font-family:var(--font-mono);font-size:11.5px" aria-label="Swatch: ' + escHtml(h.name) + '" data-inp="habit-swatch" data-id="' + h.id + '">' +
                   Object.keys(HABIT_SWATCHES).map((sk) =>
                     '<option value="' + sk + '"' + (h.swatch === sk ? " selected" : "") + '>' + HABIT_SWATCHES[sk].label + '</option>'
                   ).join("") +
                 '</select>' +
                 '<div class="weekday-pills">' +
                   [1,2,3,4,5,6,0].map((dw) =>
-                    '<button type="button" class="' + (h.days.includes(dw) ? "on" : "") + '" data-act="habit-day-tog" data-id="' + h.id + '" data-dow="' + dw + '">' + DOW_SHORT[dw][0] + '</button>'
+                    '<button type="button" class="' + (h.days.includes(dw) ? "on" : "") + '" aria-label="' + DOW_LONG[dw] + '" aria-pressed="' + h.days.includes(dw) + '" data-act="habit-day-tog" data-id="' + h.id + '" data-dow="' + dw + '">' + DOW_SHORT[dw][0] + '</button>'
                   ).join("") +
                 '</div>' +
                 '<button type="button" class="mini-del" style="opacity:0.85" data-act="habit-remove" data-id="' + h.id + '" title="Delete habit">' + svgIcon("trash") + '</button>' +
               '</div>'
             ).join("") +
           '</div>' +
-          '<input type="text" class="input-field" data-preserve data-enter="add-habit" placeholder="+ Add new routine (e.g. Evening Stretch) and press Enter">' +
+          '<input type="text" class="input-field" data-preserve aria-label="Add a habit" data-enter="add-habit" placeholder="+ Add new routine (e.g. Evening Stretch) and press Enter">' +
         '</section>' +
 
         /* 5. Today Bento Card Visibility & Order */
         '<section class="bento-card span-4">' +
           renderCardHeader("list", "Today Bento Modules", "reorder or hide") +
+          '<div class="muted-copy">' + escHtml(scoreRuleText()) + '</div>' +
           '<div class="scroll-list" style="max-height:310px">' +
             cfg.layout.order.filter((cid) => TODAY_CARDS[cid]).map((cid) =>
               '<div class="setting-row" style="padding:6px 0" data-key="lay_' + cid + '">' +
@@ -5066,7 +5298,7 @@
           renderCardHeader("embed", "Borderless Notion /embed & Mobile App", "Notion #191919 ready") +
           '<div class="muted-copy">Notion Dark (#191919), Obsidian (#0E0E0E), and Paper Grey (#F4F4F4) sit completely flat inside Notion pages. Your link carries your habits and targets, never your license key. What you log inside Notion is stored separately from this board.</div>' +
           '<div class="flex-row">' +
-            '<input type="text" class="input-field" id="notionEmbedUrlField" readonly value="' + escHtml(embedUrl) + '" style="font-family:var(--font-mono);font-size:11.5px;flex:1">' +
+            '<input type="text" class="input-field" id="notionEmbedUrlField" aria-label="Notion embed link" readonly value="' + escHtml(embedUrl) + '" style="font-family:var(--font-mono);font-size:11.5px;flex:1">' +
             '<button type="button" class="btn go sm" data-act="copy-embed-url">Copy /embed URL</button>' +
           '</div>' +
           '<div class="flex-row flex-wrap">' +
@@ -5083,7 +5315,7 @@
             '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' 1. Copy AI Interview Prompt</button>' +
             '<span class="muted-copy" style="font-size:12px">2. Paste the JSON blueprint from your AI below:</span>' +
           '</div>' +
-          '<textarea class="input-field" id="aiBlueprintBox" data-preserve rows="3" style="font-family:var(--font-mono);font-size:11.5px" placeholder=\'{"userName":"Alex","yearWord":"SIGNAL","habits":[{"name":"Deep Work","mode":"minutes","target":90,"swatch":"hatch"}]}\'></textarea>' +
+          '<textarea class="input-field" id="aiBlueprintBox" aria-label="AI blueprint JSON" data-preserve rows="3" style="font-family:var(--font-mono);font-size:11.5px" placeholder=\'{"userName":"Alex","yearWord":"SIGNAL","habits":[{"name":"Deep Work","mode":"minutes","target":90,"swatch":"hatch"}]}\'></textarea>' +
           '<div class="flex-row">' +
             '<button type="button" class="btn sm" data-act="load-ai-blueprint">3. Apply AI Blueprint</button>' +
           '</div>' +
@@ -5711,7 +5943,7 @@
     { name: "Zero Screens by 10p", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] },
     { name: "Evening Reset",       mode: "boolean", target: 1,  unit: "",    swatch: "ash",      days: [0,1,2,3,4,5,6] }
   ];
-  let wizardState = { step: 1, selected: [0, 1, 3, 4], preset: "notion-dark", grace: true, userName: "" };
+  let wizardState = { step: 1, selected: [0, 1, 3, 4], preset: "notion-dark", grace: true, userName: "", cards: "essentials" };
 
   function openCleanWizard() {
     if (!requireProAccess("Activate your Lifetime Key to wipe the 365-day demo playground and launch your clean Day-1 board.")) return;
@@ -5720,7 +5952,8 @@
       selected: [0, 1, 3, 4],
       preset: db.config.look.preset || "notion-dark",
       grace: !!db.config.graceShield,
-      userName: db.config.userName || ""
+      userName: db.config.userName || "",
+      cards: "essentials"
     };
     drawCleanWizardStep();
     openModalById("cleanBoardModal");
@@ -5759,14 +5992,23 @@
             '</button>';
           }).join("") +
         '</div>' +
+        '<div class="mono-lbl">CARDS ON YOUR TODAY PAGE</div>' +
+        '<div class="wiz-cards">' +
+          [["essentials", "Essentials", "Recommended. 7 cards: score, Brain Dump, Top 3, agenda, habits, tasks and daily log."], ["all", "All 14", "Adds water, sleep, movement, reading, check-in, counters and compass."]].map(([k, name, desc]) => {
+            const on = wizardState.cards === k;
+            return '<button type="button" data-act="wiz-cards" data-cards="' + k + '" aria-pressed="' + on + '" style="border:1.5px solid ' + (on ? 'var(--accent)' : 'var(--border-soft)') + '">' +
+              '<strong>' + name + '</strong><span class="muted-copy">' + desc + '</span></button>';
+          }).join("") +
+        '</div>' +
+        '<p class="muted-copy">Turn any card on or off later in Setup.</p>' +
         '<div class="setting-row" style="padding:12px 14px;border-radius:12px;background:var(--field-bg);border:1px solid var(--border-soft)">' +
           '<div><strong>Weekly Grace Shield</strong><small>Forgives 1 imperfect day every 7 days so streaks survive busy weeks.</small></div>' +
           '' + switchHtml(wizardState.grace, "wiz-toggle-grace", "", "Weekly Grace Shield") +
         '</div>' +
-        (db.isDemo ? '' : '<p class="muted-copy"><strong style="color:var(--ink)">This replaces everything on your current board.</strong> A snapshot is kept, and you can bring it back under Setup, Restore Earlier Version.</p>') +
+        (!isRealBoard() ? '' : '<p class="muted-copy"><strong style="color:var(--ink)">This replaces everything on your current board.</strong> A snapshot is kept, and you can bring it back under Setup, Restore Earlier Version.</p>') +
         '<div class="flex-row" style="margin-top:6px">' +
           '<button type="button" class="btn" data-act="wiz-back">&lt;- Back</button>' +
-          '<button type="button" class="btn go flex-1" data-act="wiz-finish">' + (db.isDemo ? "Wipe Demo" : "Replace My Board") + ' &amp; Launch Clean Board</button>' +
+          '<button type="button" class="btn go flex-1" data-act="wiz-finish">' + (isRealBoard() ? "Replace My Board" : "Wipe Demo") + ' &amp; Launch Clean Board</button>' +
         '</div>';
     }
   }
@@ -5902,6 +6144,7 @@
       wizardState.preset = el.dataset.preset;
       drawCleanWizardStep();
     },
+    "wiz-cards"(el) { wizardState.cards = el.dataset.cards; drawCleanWizardStep(); },
     "wiz-toggle-grace"() { wizardState.grace = !wizardState.grace; drawCleanWizardStep(); },
     "wiz-finish"() {
       const fresh = createFreshDatabase();
@@ -5909,7 +6152,9 @@
       fresh.config.userName = wizardState.userName;
       fresh.config.graceShield = wizardState.grace;
       Object.assign(fresh.config.look, LOOK_PRESETS[wizardState.preset], { preset: wizardState.preset });
-      fresh.config.habits = wizardState.selected.map((i) => Object.assign({ id: makeId() }, STARTER_ROUTINES[i]));
+      fresh.config.habits = wizardState.selected.slice().sort((a, b) => a - b)
+        .map((i) => Object.assign({ id: makeId() }, STARTER_ROUTINES[i], { days: STARTER_ROUTINES[i].days.slice() }));
+      if (wizardState.cards === "essentials") fresh.config.layout.hidden = DEFAULT_CARD_ORDER.filter((cid) => !ESSENTIAL_CARDS.includes(cid));
       closeModalById("cleanBoardModal");
       replaceWorkspace(fresh, "Before starting a clean board", "Clean Day-1 SLATE Board Ready");
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -6068,22 +6313,23 @@
     "dump-sort"() {
       const ta = qs("#dumpInput");
       if (!ta) return;
-      const lines = ta.value.split(/\n|;/).map((s) => s.trim().replace(/^[-*\d.)\s]+/, "")).filter(Boolean);
+      const lines = ta.value.split(/\n|;/).map((s) => s.trim().replace(/^(?:[-*\u2022]|\d{1,2}[.)])\s+(?:\[[ xX]\]\s*)?/, "")).filter(Boolean);
       if (!lines.length) { ta.focus(); showToast("Type one or more thoughts first."); return; }
       const counts = { today: 0, week: 0, repeat: 0, task: 0 };
       lines.forEach((ln) => {
         const res = insertQuickEntry(ln);
-        if (res) counts[res.bucket]++;
+        if (res) counts[res.bucket] += res.count || 1;
       });
       ta.value = "";
       scheduleSave();
+      commitSaveNow();
       refreshCards("plan", "tasks");
       const summary = [];
       if (counts.today) summary.push(counts.today + " on today");
       if (counts.week) summary.push(counts.week + " on week");
       if (counts.repeat) summary.push(counts.repeat + " repeating");
       if (counts.task) summary.push(counts.task + " in tasks");
-      showToast("Sorted: " + summary.join(", "));
+      showToast("Sorted: " + summary.join(", "), undoLast);
     },
     "mic-dictate"(el) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -6529,10 +6775,12 @@
         viewDayIso = null;
         saveDirty = true;
         commitSaveNow();
+        db.touched = false;
+        writeDb();
         viewSwap(() => { applyLookTokens(); renderScreen(true); });
         showToast("Loaded 365-Day Sample Playground", undoLast);
       };
-      if (db.isDemo) go();
+      if (!isRealBoard()) go();
       else askConfirm("Replace your board with sample data?", "Your habits, tasks, calendar and notes will be swapped for the demo. SLATE keeps a snapshot, so you can bring your board back under Setup, Restore Earlier Version.", "Load sample data", go);
     },
     "install-pwa"() {
@@ -6557,9 +6805,9 @@
     "add-task"(el) {
       const txt = el.value.trim();
       if (!txt) return;
-      const meta = extractTaskMeta(txt);
-      if (!meta.text) return;
-      db.tasks.unshift({ id: makeId(), text: meta.text, done: false, createdOn: todayIso(), priority: meta.priority, due: meta.due, tag: meta.tag });
+      const task = taskFromLine(txt);
+      if (!task.text) return;
+      db.tasks.unshift(task);
       el.value = "";
       scheduleSave();
       refreshCards("tasks");
@@ -6716,7 +6964,8 @@
      DAY NAVIGATION, TASK DETAILS, MONTH VIEW, INSIGHTS & WEEKLY REVIEW
      ============================================================================ */
   function goToDay(iso) {
-    viewDayIso = iso === todayIso() ? null : iso;
+    lastSeenDay = todayIso();
+    viewDayIso = iso === lastSeenDay ? null : iso;
     if (db.view !== "today") {
       db.view = "today";
       viewSwap(() => { renderScreen(true); window.scrollTo(0, 0); });
@@ -6756,7 +7005,7 @@
   }
   function taskMetaHtml(t) {
     return (t.priority ? '<span class="prio" data-p="' + t.priority + '" title="' + ["", "Low", "Medium", "High"][t.priority] + ' priority">' + "!".repeat(t.priority) + '</span>' : '') +
-      (t.due ? '<span class="meta-chip' + (t.due < todayIso() ? " late" : "") + '">' + dueLabel(t.due) + '</span>' : '') +
+      (t.due ? '<span class="meta-chip' + (t.due < todayIso() ? " late" : "") + '">' + dueLabel(t.due) + (t.dueTime ? " " + formatClock(t.dueTime) : "") + '</span>' : '') +
       (t.tag ? '<span class="meta-chip">#' + escHtml(t.tag) + '</span>' : '');
   }
 
@@ -7046,14 +7295,16 @@
     const doneTasks = db.tasks.filter((t) => t.done && t.doneOn >= toIsoDate(dates[0])).length;
     const hrs = (m) => (m >= 60 ? (m / 60).toFixed(1).replace(/\.0$/, "") + "h" : m + "m");
 
-    if (scores.length < 3) {
+    const loggedCount = dates.filter((d) => dayHasActivity(toIsoDate(d))).length;
+
+    if (loggedCount < 3) {
       return '<div class="bento-grid"><section class="bento-card span-12">' + insightHeadHtml() +
-        '<div class="empty-note"><strong>Insights need three logged days.</strong><br>You have ' + scores.length + ' in this range. Check a habit, log sleep or rate your mood on Today, and trends appear here.</div></section></div>';
+        '<div class="empty-note"><strong>Insights need three logged days.</strong><br>You have ' + loggedCount + ' in this range. Check a habit, log sleep or rate your mood on Today, and trends appear here.</div></section></div>';
     }
 
     const tile = (val, lbl, note) => '<div class="stat-tile"><div class="stat-lbl">' + lbl + '</div><div class="stat-val">' + val + '</div><div class="muted-copy">' + note + '</div></div>';
     const delta = (cur, prev, fmt) => (prev == null || cur == null ? "No earlier period to compare" : (cur - prev === 0 ? "Same as" : (cur > prev ? "Up " : "Down ") + fmt(Math.abs(cur - prev)) + " from") + " the previous " + range + " days");
-    const avgR = Math.round(avg), prevR = prevAvg == null ? null : Math.round(prevAvg);
+    const avgR = avg == null ? null : Math.round(avg), prevR = prevAvg == null ? null : Math.round(prevAvg);
 
     /* 7-day average so one bad day does not dominate the line */
     const step = range > 100 ? 7 : 1;
@@ -7071,7 +7322,7 @@
       return { v: v || 0, short: DOW_SHORT[dw], lbl: DOW_LONG[dw], txt: v == null ? "No entries" : Math.round(v) + "% average" };
     });
     const best = dowCols.slice().sort((a, b) => b.v - a.v)[0];
-    best.cap = Math.round(best.v) + "%";
+    if (best.v) best.cap = Math.round(best.v) + "%";
 
     const habitRows = db.config.habits.map((h) => ({ h: h, cur: habitRate(h, dates), prev: habitRate(h, prevDates), streak: computeHabitStreak(h), best: longestHabitRun(h) }))
       .sort((a, b) => (b.cur.pct || 0) - (a.cur.pct || 0));
@@ -7104,12 +7355,12 @@
     return '<div class="bento-grid">' +
       '<section class="bento-card span-12">' + insightHeadHtml() +
         '<div class="stat-row">' +
-          tile(avgR + "%", "Average score", delta(avgR, prevR, (v) => v + " points")) +
-          tile(scores.length + '<small> of ' + range + '</small>', "Days logged", Math.round((scores.length / range) * 100) + "% of the period") +
+          tile(avgR == null ? "None" : avgR + "%", "Average score", delta(avgR, prevR, (v) => v + " points")) +
+          tile(loggedCount + '<small> of ' + range + '</small>', "Days logged", Math.round((loggedCount / range) * 100) + "% of the period") +
           tile(hrs(focusMin), "Focused time", sess.length ? delta(focusMin, prevFocus || null, hrs) : "Finish a sprint to start this") +
           tile(doneTasks, "Tasks finished", "Since " + shortDate(dates[0])) +
         '</div></section>' +
-      '<section class="bento-card span-8">' + renderCardHeader("wave", "Daily score", "7-day average") + lineChartHtml(scorePts, 100, "%", "Daily score, 7-day average") + '</section>' +
+      '<section class="bento-card span-8">' + renderCardHeader("wave", "Daily score", "7-day average") + lineChartHtml(scorePts, 100, "%", "Daily score, 7-day average") + '<div class="muted-copy">' + escHtml(scoreRuleText()) + '</div></section>' +
       '<section class="bento-card span-4">' + renderCardHeader("cal", "Score by weekday", "") + columnChartHtml(dowCols, 100, "Average score by weekday") + '</section>' +
       '<section class="bento-card span-7">' + renderCardHeader("repeat", "Habit completion", "share of scheduled days") +
         '<div class="hb-list">' + (habitRows.map((x) =>
@@ -7182,16 +7433,18 @@
   ];
 
   /* ---------- Close the day ---------- */
+  let shutIso = "";
+  const shutNextIso = () => toIsoDate(shiftDate(fromIsoDate(shutIso), 1));
   function renderShutdownSheet() {
-    const iso = todayIso();
-    const tmrw = toIsoDate(shiftDate(nowDate(), 1));
+    const iso = shutIso;
+    const tmrw = shutNextIso();
     const rec = peekDay(iso);
     const next = peekDay(tmrw);
     const left = rec.top3.map((t, i) => ({ t: t, i: i })).filter((x) => x.t.text.trim() && !x.t.done && !next.top3.some((n) => n.text === x.t.text));
     const dueTasks = db.tasks.filter((t) => !t.done && t.due && t.due <= iso && !(t.deferUntil > iso));
     const score = computeDayScore(iso);
     const doneCount = db.tasks.filter((t) => t.done && t.doneOn === iso).length + rec.top3.filter((t) => t.done && t.text.trim()).length;
-    openSheet("Close the day", (score == null ? "NOTHING LOGGED YET" : "SCORE " + score + "%") + " // " + doneCount + " FINISHED",
+    openSheet("Close the day", DOW_LONG[fromIsoDate(iso).getDay()].toUpperCase() + " // " + (score == null ? "NOTHING LOGGED YET" : "SCORE " + score + "%") + " // " + doneCount + " FINISHED",
       (left.length || dueTasks.length
         ? '<div><div class="sheet-h">Unfinished</div>' +
             left.map((x) => '<div class="list-row"><span class="row-txt">' + escHtml(x.t.text) + '</span><button type="button" class="btn sm" data-act="shut-carry" data-idx="' + x.i + '">Move to tomorrow</button></div>').join("") +
@@ -7423,17 +7676,20 @@
       scheduleSave();
       refreshCards("top3");
     },
-    "open-shutdown"() { renderShutdownSheet(); },
+    "open-shutdown"() {
+      shutIso = nowDate().getHours() < 4 ? toIsoDate(shiftDate(nowDate(), -1)) : todayIso();
+      renderShutdownSheet();
+    },
     "shut-carry"(el) {
-      const slot = ensureDay(toIsoDate(shiftDate(nowDate(), 1))).top3.find((s) => !s.text.trim());
+      const slot = ensureDay(shutNextIso()).top3.find((s) => !s.text.trim());
       if (!slot) { showToast("Tomorrow's Top 3 is already full."); return; }
-      slot.text = peekDay(todayIso()).top3[Number(el.dataset.idx)].text;
+      slot.text = peekDay(shutIso).top3[Number(el.dataset.idx)].text;
       scheduleSave();
       renderShutdownSheet();
     },
     "shut-task"(el) {
       const t = db.tasks.find((x) => x.id === el.dataset.id);
-      if (t) { t.due = toIsoDate(shiftDate(nowDate(), 1)); scheduleSave(); renderShutdownSheet(); }
+      if (t) { t.due = shutNextIso(); t.dueTime = null; scheduleSave(); renderShutdownSheet(); }
     },
     "shut-done"() { closeModalById("sheetModal"); renderScreen(false); showToast("Day closed. See you tomorrow."); },
 
@@ -7628,7 +7884,7 @@
 
   Object.assign(INPUT_HANDLERS, {
     "day-jump"(el) { if (el.value) goToDay(el.value); },
-    "task-due"(el) { const t = db.tasks.find((x) => x.id === el.dataset.id); if (t) { t.due = el.value || null; refreshCards("tasks"); } },
+    "task-due"(el) { const t = db.tasks.find((x) => x.id === el.dataset.id); if (t) { t.due = el.value || null; if (!t.due) t.dueTime = null; refreshCards("tasks"); } },
     "task-hide"(el) { const t = db.tasks.find((x) => x.id === el.dataset.id); if (t) { t.deferUntil = el.value || null; refreshCards("tasks"); } },
     "task-priority"(el) { const t = db.tasks.find((x) => x.id === el.dataset.id); if (t) { t.priority = Number(el.value); refreshCards("tasks"); } },
     "task-tagname"(el) { const t = db.tasks.find((x) => x.id === el.dataset.id); if (t) { t.tag = el.value.replace(/^#|\s+/g, "").toLowerCase().slice(0, 24); refreshCards("tasks"); } },
@@ -7637,8 +7893,8 @@
       const k = el.dataset.week;
       db.reviews[k] = Object.assign({}, db.reviews[k], { [el.dataset.field]: el.value });
     },
-    "shut-journal"(el) { ensureDay(todayIso()).journal = el.value; },
-    "shut-top3"(el) { ensureDay(toIsoDate(shiftDate(nowDate(), 1))).top3[Number(el.dataset.idx)].text = el.value; },
+    "shut-journal"(el) { ensureDay(shutIso).journal = el.value; },
+    "shut-top3"(el) { ensureDay(shutNextIso()).top3[Number(el.dataset.idx)].text = el.value; },
     "focus-label"(el) { focusEngine.label = el.value || "Focus Sprint"; },
     "noise-volume"(el) {
       db.config.focus.volume = Number(el.value);
@@ -7661,7 +7917,7 @@
   });
 
   /* Keep the page honest while it stays open: midnight, the now line, reminders */
-  let lastSeenDay = todayIso();
+  let lastInputMs = 0;
   let lastMinuteDraw = 0;
   function clockTick() {
     const rolled = todayIso() !== lastSeenDay;
@@ -7669,7 +7925,18 @@
     if (!rolled && Date.now() - lastMinuteDraw < 55000) return;
     if (calDragState || calResizeState || blockEditorState || qs("body > .floating-pop") || yearReplayTimer) return;
     lastMinuteDraw = Date.now();
-    if (rolled) { lastSeenDay = todayIso(); viewDayIso = null; renderScreen(false); return; }
+    if (rolled) {
+      /* Midnight mid-sentence: stay on the day being written until the field is left (or idle 10 minutes) */
+      const el = document.activeElement;
+      const typing = el && /^(INPUT|TEXTAREA)$/.test(el.nodeName);
+      if (typing && Date.now() - lastInputMs < 600000) { lastMinuteDraw = 0; return; }
+      if (typing && el.closest("#slateApp")) el.blur();
+      commitSaveNow();
+      lastSeenDay = todayIso();
+      if (viewDayIso === lastSeenDay) viewDayIso = null;
+      renderScreen(false);
+      return;
+    }
     if (db.view === "today" && !viewDayIso) refreshCards("plan");
     else if (db.view === "week") renderScreen(false);
   }
@@ -7900,9 +8167,16 @@
     });
 
     /* Delegated Inputs */
+    document.addEventListener("focusout", (ev) => {
+      if (ev.target.dataset && ev.target.dataset.inp === "top3-text") {
+        setTimeout(() => { if (db.view === "today" && currentRenderedView === "today") refreshCards("hero"); }, 0);
+      }
+    });
+    document.addEventListener("focusout", () => { if (todayIso() !== lastSeenDay) setTimeout(clockTick, 0); });
     document.addEventListener("input", (ev) => {
       const t = ev.target;
       if (!t) return;
+      lastInputMs = Date.now();
       if (t.id === "cmdPaletteInput") {
         renderCommandList(t.value);
         return;
@@ -8082,7 +8356,7 @@
       Object.assign(db.config.look, LOOK_PRESETS[urlTheme], { preset: urlTheme });
     }
     const seedB64 = params.get("seed");
-    if (seedB64 && db.isDemo) {
+    if (seedB64 && !isRealBoard()) {
       const seeded = decodeEmbedSeed(seedB64);
       if (seeded) {
         db.isDemo = false;
@@ -8133,7 +8407,7 @@
       if (valid) {
         renderScreen(false);
         showToast("Lifetime Pass Activated");
-        if (db.isDemo && params.get("embed") !== "1") {
+        if (!isRealBoard() && params.get("embed") !== "1") {
           openCleanWizard();
         }
       }
