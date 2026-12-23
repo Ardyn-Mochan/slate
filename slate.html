@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SLATE">
-<title>SLATE // Monochrome Habit, Time-Block &amp; Focus OS</title>
+<title>SLATE // Daily Planner, Habits &amp; Focus</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23121212'/%3E%3Crect x='13' y='13' width='38' height='38' rx='9' fill='%23F4F4F4'/%3E%3Crect x='24' y='24' width='16' height='16' rx='4' fill='%23121212'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAAAAAAYplnuAAABdUlEQVR42u3by4nEMBAFQMXgsJSWwlJaDmBhB/a0A6O/e6i+Gwoh7LbUL10BK0FDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0O/r1Lq3VW1lDPo3An+g+ft6FHyELsTPYH8y96Izve0yrvQE8196nTY3KVOp8096nb0Pb3Wo+t8dF2NzveCyovRdQW6rkUvWejmpU4PWOjmpU6nXx09L5A2dFmFLtBbtnTrpk6P2NKNmxoaGhoauhNdyr/9Wi7lseg80NQeQtehHuAQevXTK9Af/Hzkx6E3PD4d/VFDXKDH0Tki+oKGhoaGhoaGhoaGhoaGjvxj69zDsdjXHUCGPOqNeage8vridVH0rlzJQUNDQ0P3fImfOuJmAnIXOuSAbMxR5JBD3yHH62MGGUJGRmKGc2LGoEIGzmJG+2KGKK+QcdUrZjD4ChnBfnWq4cLuBwsaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGvrb0T+txO8j4KLgrwAAAABJRU5ErkJggg==">
 <style>
@@ -687,6 +687,51 @@
     background-color: #E6E6E6;
     background-image: repeating-linear-gradient(-45deg, #D0D0D0 0px, #D0D0D0 1.5px, #E6E6E6 1.5px, #E6E6E6 6px);
   }
+
+  html[data-tone] .slate-habit-row.complete[data-sw="stark"] .sh-wash { background: color-mix(in oklab, var(--tone) 30%, #FFFFFF); }
+  html[data-tone] .slate-habit-row.complete[data-sw="silver"] .sh-wash { background: color-mix(in oklab, var(--tone) 48%, #FFFFFF); }
+  html[data-tone] .slate-habit-row.complete[data-sw="ash"] .sh-wash { background: color-mix(in oklab, var(--tone) 72%, #FFFFFF); }
+  html[data-tone] .slate-habit-row.complete[data-sw="pewter"] .sh-wash { background: color-mix(in oklab, var(--tone) 58%, #1B1B1B); }
+  html[data-tone] .slate-habit-row.complete[data-sw="graphite"] .sh-wash { background: color-mix(in oklab, var(--tone) 36%, #1B1B1B); }
+  html[data-tone] .slate-habit-row.complete[data-sw="hatch"] .sh-wash {
+    --h1: color-mix(in oklab, var(--tone) 26%, var(--bg)); --h2: color-mix(in oklab, var(--tone) 40%, var(--bg));
+    background-color: var(--h1);
+    background-image: repeating-linear-gradient(-45deg, var(--h2) 0px, var(--h2) 1.5px, var(--h1) 1.5px, var(--h1) 6px);
+  }
+
+  /* First steps on a new board */
+  .starter-strip {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+  }
+  .starter-strip > strong { font-size: 14.5px; }
+  .starter-step {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+    padding: 7px 14px 7px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--field-bg);
+    font-size: 13px; font-weight: 600; text-align: left;
+  }
+  .starter-step b { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11px; border: 1px solid var(--border); }
+  .starter-step.done { color: var(--muted); }
+  .starter-step.done b { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .starter-step b svg { width: 12px; height: 12px; }
+  #cleanWizardBody { display: grid; gap: 10px; }
+  #cleanWizardBody > .mono-lbl { margin-top: 6px; }
+  /* Water stays blue in the color looks */
+  html[data-tone] .water-cup .liquid-lvl { background: #8FB6CC; }
+  html[data-tone] .water-cup .liquid-lvl::before, html[data-tone] .water-cup .liquid-lvl::after { background: #A9CADB; }
+  .wiz-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .wiz-looks button { padding: 9px 4px 7px; border-radius: 12px; background: var(--field-bg); font-size: 11.5px; font-weight: 700; text-align: center; }
+  .wiz-looks i { display: block; width: 30px; height: 30px; margin: 0 auto 5px; border-radius: 9px; border: 1px solid rgba(128, 128, 128, 0.45); }
+  body:has(.modal-veil.open) .slate-toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+  @media print { .starter-strip { display: none !important; } }
+  @media (max-width: 760px) { .starter-strip { flex-direction: column; align-items: stretch; } .starter-strip > .flex-1 { display: none; } }
 
   .slate-habit-row.complete.ink-dark { color: #121212; border-color: rgba(18, 18, 18, 0.18); }
   .slate-habit-row.complete.ink-dark .mono-lbl { color: rgba(18, 18, 18, 0.68); }
@@ -1685,6 +1730,7 @@
     .brand-lockup { display: flex; }
     .brand-lockup .badge-mono, .chrome-actions .hide-phone { display: none; }
     .brand-word { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; }
+    .chrome-actions > [data-act="open-license"] { display: none; }
     .chrome-actions { display: flex; flex-wrap: nowrap; }
     .focus-dock-pill { min-height: 38px; gap: 10px; }
     .pill-nav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; z-index: 40; border-radius: 20px; background: var(--card-elev); }
@@ -1793,9 +1839,9 @@
 
 <!-- DEMO PLAYGROUND TOP STRIP -->
 <div class="playground-strip" id="playgroundStrip">
-  <span class="badge-mono">365-DAY PLAYGROUND</span>
-  <span id="playgroundCopy">Tap the water glass, run a Brown Noise focus sprint, or drag the calendar. Unlock to start your clean Day-1 board.</span>
-  <button type="button" class="btn sm" data-act="open-clean-wizard">Start Clean Board</button>
+  <span class="badge-mono">SAMPLE BOARD</span>
+  <span id="playgroundCopy">This is a filled-in example, so click anything. When you are ready, enter your key and start your own.</span>
+  <button type="button" class="btn sm" data-act="open-clean-wizard">Start My Board</button>
   <a href="https://hyperprod.gumroad.com/l/slate?wanted=true"
      class="btn sm go gumroad-Overlay"
      id="demoGumroadOverlayBtn"
@@ -1812,13 +1858,13 @@
     <div class="flex-row">
       <div class="flex-1">
         <div class="mono-lbl">LIFETIME WORKSPACE ACCESS</div>
-        <h2 id="licTitle" style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;line-height:1;margin-top:3px">Unlock Your Clean SLATE</h2>
+        <h2 id="licTitle" style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;line-height:1;margin-top:3px">Unlock Your SLATE</h2>
       </div>
       <button type="button" class="btn sm" data-act="close-modal" data-modal="licenseModal">Close</button>
     </div>
 
     <p class="muted-copy" id="licSubtitle">
-      Wipe the sample playground, create unlimited greyscale routines, generate borderless Notion /embed widgets, and load AI setup blueprints with zero monthly fees.
+      Start your own board, add as many habits as you like and put Slate inside Notion. No monthly fee.
     </p>
 
     <div id="gumroadCheckoutBox" style="padding:15px;border-radius:15px;background:var(--field-bg);border:1px solid var(--border)">
@@ -1854,7 +1900,7 @@
     <div class="flex-row">
       <div class="flex-1">
         <div class="mono-lbl" id="cleanStepTag">STEP 01 // 02</div>
-        <h2 id="cleanTitle" style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;line-height:1;margin-top:3px">Start Clean Day-1 Board</h2>
+        <h2 id="cleanTitle" style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;line-height:1;margin-top:3px">Set Up Your Board</h2>
       </div>
       <button type="button" class="btn sm" data-act="close-modal" data-modal="cleanBoardModal">Close</button>
     </div>
@@ -1866,7 +1912,7 @@
 <div class="modal-veil" id="cmdPaletteModal" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
   <div class="modal-sheet" style="width:min(540px,100%);padding:20px">
     <div class="flex-row">
-      <span class="mono-lbl" id="cmdTitle" style="flex:1">COMMAND PALETTE // QUICK CAPTURE &amp; JUMP</span>
+      <span class="mono-lbl" id="cmdTitle" style="flex:1">SEARCH OR ADD ANYTHING</span>
       <span class="badge-mono">ESC</span>
     </div>
     <input type="text" id="cmdPaletteInput" class="input-field" placeholder="Search, jump to a date, or add: deep work thu 9am for 90m" autocomplete="off" aria-label="Search and commands" role="combobox" aria-expanded="true" aria-controls="cmdPaletteList">
@@ -1916,23 +1962,28 @@
   const ETSY_KEY_SHA256 = "5fade6af9c7a42dc89fc4f2e099423a766e34517eb6f97ad5825a2cc2ce8ef34";
   const APP_VERSION = "5.0";
 
-  /* 5 Pure Calibrated Monochrome Surfaces (Every hex strictly R = G = B) */
+  /* 5 greys (R = G = B) and 5 muted colors. "tone" tints finished habits */
   const LOOK_PRESETS = {
     "notion-dark": { name: "Notion Dark", bg: "#191919", ink: "#F4F4F4", muted: "#9A9A9A", accent: "#F4F4F4" },
     "obsidian":    { name: "Obsidian",    bg: "#0E0E0E", ink: "#F5F5F5", muted: "#929292", accent: "#FFFFFF" },
     "graphite":    { name: "Graphite",    bg: "#141414", ink: "#ECECEC", muted: "#8E8E8E", accent: "#D8D8D8" },
     "paper-grey":  { name: "Paper Grey",  bg: "#F4F4F4", ink: "#121212", muted: "#686868", accent: "#121212" },
-    "alabaster":   { name: "Alabaster",   bg: "#EAEAEA", ink: "#171717", muted: "#626262", accent: "#262626" }
+    "alabaster":   { name: "Alabaster",   bg: "#EAEAEA", ink: "#171717", muted: "#626262", accent: "#262626" },
+    "sand":        { name: "Sand",        bg: "#F3ECE1", ink: "#2A2118", muted: "#6B5E4E", accent: "#7A4E2D", tone: "#BC8D60" },
+    "blush":       { name: "Blush",       bg: "#F8EBE9", ink: "#2E1E1F", muted: "#745A5C", accent: "#96475A", tone: "#CF8B97" },
+    "sage":        { name: "Sage",        bg: "#E8EEE4", ink: "#1D261D", muted: "#546051", accent: "#3D6047", tone: "#83A685" },
+    "dusk":        { name: "Dusk",        bg: "#171B27", ink: "#EEF1F8", muted: "#98A1B8", accent: "#C5D1F3", tone: "#7F93CC" },
+    "mocha":       { name: "Mocha",       bg: "#201915", ink: "#F6EDE5", muted: "#AD9B8B", accent: "#E8CBA9", tone: "#BC8D60" }
   };
 
   /* 6 Architectural Greyscale Completion Swatches */
   const HABIT_SWATCHES = {
-    stark:    { id: "stark",    label: "STARK",  hex: "#FAFAFA", inkMode: "dark"  },
-    silver:   { id: "silver",   label: "SILVER", hex: "#D4D4D4", inkMode: "dark"  },
-    ash:      { id: "ash",      label: "ASH",    hex: "#A3A3A3", inkMode: "dark"  },
-    pewter:   { id: "pewter",   label: "PEWTER", hex: "#737373", inkMode: "light" },
-    graphite: { id: "graphite", label: "GRAPH",  hex: "#404040", inkMode: "light" },
-    hatch:    { id: "hatch",    label: "HATCH",  hex: "hatch",   inkMode: "auto"  }
+    stark:    { id: "stark",    label: "LIGHTEST", hex: "#FAFAFA", inkMode: "dark"  },
+    silver:   { id: "silver",   label: "LIGHT", hex: "#D4D4D4", inkMode: "dark"  },
+    ash:      { id: "ash",      label: "MEDIUM", hex: "#A3A3A3", inkMode: "dark"  },
+    pewter:   { id: "pewter",   label: "DARK", hex: "#737373", inkMode: "light" },
+    graphite: { id: "graphite", label: "DARKEST",  hex: "#404040", inkMode: "light" },
+    hatch:    { id: "hatch",    label: "STRIPED", hex: "hatch",   inkMode: "auto"  }
   };
 
   const SLATE_ICONS = {
@@ -2376,19 +2427,19 @@
   const ESSENTIAL_CARDS = ["hero", "dump", "top3", "plan", "habits", "tasks", "journal"];
   const CARD_TITLES = {
     hero: "Today Ring",
-    dump: "Brain Dump & Sorter",
-    top3: "Top 3 Outcomes",
-    plan: "Time-Blocked Agenda",
-    habits: "Greyscale Habits",
-    water: "Hydration Vessel",
-    sleep: "7-Night Sleep",
-    move: "Movement Ring",
-    read: "Daily Reading",
+    dump: "Brain Dump",
+    top3: "Top 3 Today",
+    plan: "Schedule",
+    habits: "Habits",
+    water: "Water",
+    sleep: "Sleep",
+    move: "Movement",
+    read: "Reading",
     checkin: "Mood & Energy",
-    tasks: "Open Task Queue",
+    tasks: "To-Do List",
     streaks: "Days-Since Counters",
-    journal: "One-Line Log",
-    compass: "2027 Compass"
+    journal: "One-Line Journal",
+    compass: "Year at a Glance"
   };
   const CARD_SPANS = {
     hero: "span-5",
@@ -2441,13 +2492,13 @@
       ],
       abstinence: [],
       domains: [
-        { id: "d1", name: "Body",   score: 6 },
+        { id: "d1", name: "Health", score: 6 },
         { id: "d2", name: "Mind",   score: 6 },
-        { id: "d3", name: "Craft",  score: 7 },
-        { id: "d4", name: "Wealth", score: 6 },
-        { id: "d5", name: "Bonds",  score: 7 },
+        { id: "d3", name: "Work",   score: 7 },
+        { id: "d4", name: "Money",  score: 6 },
+        { id: "d5", name: "People", score: 7 },
         { id: "d6", name: "Home",   score: 6 },
-        { id: "d7", name: "Play",   score: 5 },
+        { id: "d7", name: "Fun",    score: 5 },
         { id: "d8", name: "Growth", score: 7 }
       ],
       goals: [],
@@ -2595,13 +2646,13 @@
     return false;
   }
   function scoreRuleText() {
-    const names = [["habits", "habits"], ["plan", "agenda"], ["top3", "Top 3"], ["water", "water"], ["sleep", "sleep"], ["move", "movement"], ["read", "reading"]]
+    const names = [["habits", "habits"], ["plan", "schedule"], ["top3", "Top 3"], ["water", "water"], ["sleep", "sleep"], ["move", "movement"], ["read", "reading"]]
       .filter((x) => !db.config.layout.hidden.includes(x[0])).map((x) => x[1]);
     if (!names.length) return "No scored cards are showing, so there is no daily score.";
     return "Your score is the average of " + names.join(", ") + ", counting only what you use. Hidden cards never count.";
   }
 
-  /* Weekly Grace Shield Habit Streak (Forgives 1 imperfect scheduled day per rolling 7 days) */
+  /* Weekly Grace Day Habit Streak (Forgives 1 imperfect scheduled day per rolling 7 days) */
   function computeHabitStreak(habit) {
     let count = 0;
     let cursor = nowDate();
@@ -2690,55 +2741,55 @@
     const fresh = createFreshDatabase();
     fresh.isDemo = true;
     const cfg = fresh.config;
-    cfg.yearWord = "SIGNAL";
-    cfg.yearWhy = "Eliminate noise. Execute one quiet block at a time.";
-    cfg.currentBook = "Essentialism";
+    cfg.yearWord = "STEADY";
+    cfg.yearWhy = "A little every day beats a lot once in a while.";
+    cfg.currentBook = "Atomic Habits";
     cfg.habits = [
-      { id: "hb_dw",   name: "Deep Work Sprint",    mode: "minutes", target: 90, unit: "min", swatch: "hatch",    days: [1,2,3,4,5,6] },
-      { id: "hb_mob",  name: "Morning Mobility",    mode: "minutes", target: 15, unit: "min", swatch: "silver",   days: [0,1,2,3,4,5,6] },
-      { id: "hb_str",  name: "Strength Training",   mode: "minutes", target: 45, unit: "min", swatch: "graphite", days: [1,3,5,6] },
+      { id: "hb_dw",   name: "Focused Work",        mode: "minutes", target: 60, unit: "min", swatch: "hatch",    days: [1,2,3,4,5,6] },
+      { id: "hb_mob",  name: "Morning Stretch",     mode: "minutes", target: 15, unit: "min", swatch: "silver",   days: [0,1,2,3,4,5,6] },
+      { id: "hb_str",  name: "Workout",   mode: "minutes", target: 45, unit: "min", swatch: "graphite", days: [1,3,5,6] },
       { id: "hb_read", name: "Read 25 Pages",       mode: "boolean", target: 1,  unit: "",    swatch: "stark",    days: [0,1,2,3,4,5,6] },
-      { id: "hb_shut", name: "Zero Screens by 10p", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] }
+      { id: "hb_shut", name: "Screens Off by 10pm", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] }
     ];
     cfg.domains = [
-      { id: "d1", name: "Body",   score: 7 },
+      { id: "d1", name: "Health", score: 7 },
       { id: "d2", name: "Focus",  score: 8 },
-      { id: "d3", name: "Craft",  score: 8 },
-      { id: "d4", name: "Wealth", score: 6 },
-      { id: "d5", name: "Bonds",  score: 8 },
-      { id: "d6", name: "Space",  score: 7 },
+      { id: "d3", name: "Work",   score: 8 },
+      { id: "d4", name: "Money",  score: 6 },
+      { id: "d5", name: "People", score: 8 },
+      { id: "d6", name: "Home",   score: 7 },
       { id: "d7", name: "Rest",   score: 5 },
       { id: "d8", name: "Growth", score: 7 }
     ];
     cfg.goals = [
       {
         id: makeId(),
-        title: "Ship 2 Independent Products",
-        domain: "Craft",
+        title: "Finish my certificate course",
+        domain: "Work",
         steps: [
-          { text: "Finalize monochrome design system", done: true },
-          { text: "Launch live interactive playground", done: true },
-          { text: "Reach first 100 lifetime customers", done: false },
-          { text: "Publish Q2 member update", done: false }
+          { text: "Pick a course and enroll", done: true },
+          { text: "Finish the first four modules", done: true },
+          { text: "Submit the final project", done: false },
+          { text: "Add it to my resume", done: false }
         ]
       },
       {
         id: makeId(),
-        title: "Build 6-Month Cash Runway",
-        domain: "Wealth",
+        title: "Save a three-month cushion",
+        domain: "Money",
         steps: [
-          { text: "Open dedicated treasury sub-account", done: true },
-          { text: "Automate Friday revenue sweep", done: true },
-          { text: "Cross 50% runway milestone", done: false }
+          { text: "Open a separate savings account", done: true },
+          { text: "Set up an automatic payday transfer", done: true },
+          { text: "Reach the halfway mark", done: false }
         ]
       },
       {
         id: makeId(),
-        title: "Sub-22m 5K Aerobic Base",
-        domain: "Body",
+        title: "Run a 5K without stopping",
+        domain: "Health",
         steps: [
-          { text: "Log 3 Zone-2 runs per week for 30 days", done: true },
-          { text: "Hold 7.5h sleep average for 4 weeks", done: false }
+          { text: "Three easy runs a week for a month", done: true },
+          { text: "Sleep 7.5 hours a night for four weeks", done: false }
         ]
       }
     ];
@@ -2746,40 +2797,40 @@
     const tDate = nowDate();
     cfg.abstinence = [
       { id: makeId(), name: "No phone in bedroom", startedOn: toIsoDate(shiftDate(tDate, -18)), bestRun: 24, resets: 1 },
-      { id: makeId(), name: "Zero impulse tabs during sprints", startedOn: toIsoDate(shiftDate(tDate, -9)), bestRun: 9, resets: 0 }
+      { id: makeId(), name: "No takeout on weeknights", startedOn: toIsoDate(shiftDate(tDate, -9)), bestRun: 9, resets: 0 }
     ];
 
     db = fresh;
 
     [
-      "Architecture sprint weekdays 9am for 90 min",
-      "Zone 2 Conditioning every mon wed fri 7:30am for 45 min",
+      "Focused work weekdays 9am for 90 min",
+      "Easy run every mon wed fri 7:30am for 45 min",
       "Evening Walk every day 6pm for 30 min",
-      "Weekly Reset every sun 5pm for 60 min",
-      "Product Design Review thu 2pm for 45 min",
-      "Founder Catch-up fri 4pm for 30 min"
+      "Plan the week every sun 5pm for 60 min",
+      "Dentist thu 2pm for 45 min",
+      "Coffee with Sam fri 4pm for 45 min"
     ].forEach((line) => insertQuickEntry(line));
 
     db.events.forEach((ev) => {
       if (ev.startFrom) ev.startFrom = toIsoDate(shiftDate(tDate, -45));
     });
     db.events.push(
-      { id: makeId(), title: "Deep Work: Core Polish", date: todayIso(), time: "10:30", duration: 90, repeatDays: null, startFrom: null },
-      { id: makeId(), title: "Walk & Espresso", date: todayIso(), time: "13:30", duration: 30, repeatDays: null, startFrom: null },
-      { id: makeId(), title: "Review Storefront Metrics", date: todayIso(), time: "16:30", duration: 45, repeatDays: null, startFrom: null }
+      { id: makeId(), title: "Finish the slides", date: todayIso(), time: "10:30", duration: 90, repeatDays: null, startFrom: null },
+      { id: makeId(), title: "Lunch with Priya", date: todayIso(), time: "13:30", duration: 30, repeatDays: null, startFrom: null },
+      { id: makeId(), title: "Call Mom", date: todayIso(), time: "16:30", duration: 45, repeatDays: null, startFrom: null }
     );
 
     [
-      "Export Q1 tax receipts",
-      "Draft Notion dark-mode showcase layout",
-      "Order matte desk pad",
-      "Reply to customer onboarding feedback"
+      "Pay the electric bill",
+      "Book flights for March",
+      "Buy a birthday card",
+      "Email the landlord back"
     ].forEach((txt) => db.tasks.push({ id: makeId(), text: txt, done: false, createdOn: todayIso() }));
-    Object.assign(db.tasks[0], { priority: 3, due: toIsoDate(shiftDate(tDate, 2)), tag: "admin" });
+    Object.assign(db.tasks[0], { priority: 3, due: toIsoDate(shiftDate(tDate, 2)), tag: "home" });
     Object.assign(db.tasks[1], { tag: "work", due: toIsoDate(shiftDate(tDate, 5)) });
     Object.assign(db.tasks[3], { tag: "work", priority: 2 });
-    db.reviews[reviewKeyFor(shiftDate(tDate, -7))] = { win: "Four deep work mornings in a row.", block: "Two late nights.", next: "Protect 9 to 11 every morning." };
-    db.tasks.push({ id: makeId(), text: "Verify offline mobile PWA install", done: true, doneOn: todayIso(), createdOn: todayIso() });
+    db.reviews[reviewKeyFor(shiftDate(tDate, -7))] = { win: "Four calm mornings in a row.", block: "Two late nights.", next: "Protect 9 to 11 every morning." };
+    db.tasks.push({ id: makeId(), text: "Water the plants", done: true, doneOn: todayIso(), createdOn: todayIso() });
 
     /* Populate 365 days of realistic greyscale consistency history */
     let seed = 42027;
@@ -2804,9 +2855,9 @@
         rec.energy = 4;
         rec.habitVals = { hb_mob: 15, hb_read: 1, hb_dw: 45 };
         rec.top3 = [
-          { text: "Finalize 2027 workspace architecture", done: true },
-          { text: "Complete 90-minute focus sprint", done: false },
-          { text: "Evening 30-minute walk unplugged", done: false }
+          { text: "Finish the slides", done: true },
+          { text: "Pay the electric bill", done: false },
+          { text: "Evening walk", done: false }
         ];
         rec.doneEvents = {};
         eventsScheduledOn(iso).forEach((ev) => {
@@ -2822,28 +2873,28 @@
         habitsScheduledForDate(dt).forEach((h) => {
           if (nextRand() < ramp) {
             rec.habitVals[h.id] = h.mode === "boolean" ? 1 : h.target;
-            if (h.id === "hb_dw") db.sessions.push({ id: makeId(), at: dt.getTime() + 10 * 3600000, min: Math.round(45 + nextRand() * 45), label: "Deep Work Sprint", habitId: "hb_dw" });
+            if (h.id === "hb_dw") db.sessions.push({ id: makeId(), at: dt.getTime() + 10 * 3600000, min: Math.round(45 + nextRand() * 45), label: "Focused Work", habitId: "hb_dw" });
           } else if (h.mode !== "boolean" && nextRand() < 0.4) {
             rec.habitVals[h.id] = Math.round(h.target * 0.5);
           }
         });
-        if (back === 1) rec.journal = "Locked in 90 minutes of quiet deep work before checking messages.";
-        if (back === 3) rec.journal = "Grace Shield kept the weekly run intact despite travel.";
+        if (back === 1) rec.journal = "Got the hard thing done before lunch. The rest of the day felt light.";
+        if (back === 3) rec.journal = "Travel day. Skipped the workout and did not feel bad about it.";
       }
     }
 
     db.notes = [
       {
         id: makeId(),
-        title: "2027 OPERATING PRINCIPLES",
-        body: "1. Monochrome workspace: zero neon badges, zero visual clutter.\n2. Protect the first 90 minutes of every morning before opening inboxes.\n3. Weekly Grace Shield over brittle perfectionism.",
+        title: "Things that help",
+        body: "1. Do the hard thing before opening email.\n2. Lay out gym clothes the night before.\n3. One missed day is fine. Two is a pattern.",
         pinned: true,
         updatedAt: Date.now()
       },
       {
         id: makeId(),
-        title: "SUNDAY RESET CHECKLIST",
-        body: "- [x] Clear open task queue or defer non-essentials\n- [ ] Time-block 3 deep-work sprints on Week\n- [ ] Export a JSON backup under Setup",
+        title: "Sunday reset",
+        body: "- [x] Clear out the to-do list\n- [ ] Plan three focus blocks for the week\n- [ ] Save a backup in Setup",
         pinned: false,
         updatedAt: Date.now() - 86400000
       }
@@ -3310,7 +3361,8 @@
     const wantDark = systemDarkQuery.matches;
     const isDark = hexLuminance(lk.bg) <= 0.58;
     if (wantDark === isDark) return lk;
-    return Object.assign({}, lk, LOOK_PRESETS[wantDark ? "notion-dark" : "paper-grey"]);
+    const pair = { sand: "mocha", blush: "mocha", mocha: "sand", sage: "dusk", dusk: "sage" }[lk.preset] || (wantDark ? "notion-dark" : "paper-grey");
+    return Object.assign({}, lk, LOOK_PRESETS[pair], { preset: pair });
   }
   const systemDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -3320,6 +3372,12 @@
     const isLight = hexLuminance(lk.bg) > 0.58;
     document.documentElement.setAttribute("data-scheme", isLight ? "light" : "dark");
     rootStyle.colorScheme = isLight ? "light" : "dark";
+
+    const preset = LOOK_PRESETS[lk.preset];
+    const tone = preset && preset.bg === lk.bg ? preset.tone : "";
+    document.documentElement.toggleAttribute("data-tone", !!tone);
+    if (tone) rootStyle.setProperty("--tone", tone);
+    else rootStyle.removeProperty("--tone");
 
     rootStyle.setProperty("--bg", lk.bg);
     rootStyle.setProperty("--ink", lk.ink);
@@ -3565,7 +3623,7 @@
     const f = focusEngine;
     const name = db.config.workspaceTitle || "SLATE";
     if (f.running) document.title = formatTimerMmSs(f.remSec) + (f.phase === "break" ? " break // " : " // ") + name;
-    else document.title = name + " // " + (elapsedSec() > 0 ? "Paused" : "Monochrome Habit, Time-Block & Focus OS");
+    else document.title = name + " // " + (elapsedSec() > 0 ? "Paused" : "Daily Planner, Habits & Focus");
   }
 
   function tickFocusSprint() {
@@ -4006,8 +4064,8 @@
       /* Strict Etsy policy compliance: zero external Gumroad checkout links or prices */
       if (demoGumBtn) demoGumBtn.style.display = "none";
       if (gumModalBox) gumModalBox.style.display = "none";
-      if (licInputLbl) licInputLbl.textContent = "PASTE THE ACTIVATION KEY FROM YOUR ETSY QUICK-START PDF";
-      if (licSubtitle) licSubtitle.textContent = "Enter the Lifetime Activation Key included in your instant download PDF to unlock your clean personal board, backups, and Notion embeds.";
+      if (licInputLbl) licInputLbl.textContent = "YOUR KEY, FROM THE PDF GUIDE";
+      if (licSubtitle) licSubtitle.textContent = "Your key is in the PDF guide that came with your Etsy order. Paste it once on each device.";
     } else {
       if (demoGumBtn) demoGumBtn.style.display = isPro ? "none" : "inline-flex";
       if (gumModalBox) gumModalBox.style.display = isPro ? "none" : "block";
@@ -4039,7 +4097,7 @@
       if (!silentBoot) {
         closeModalById("licenseModal");
         renderScreen(false);
-        showToast("Lifetime Pass Activated");
+        showToast("Unlocked. This planner is yours.");
         if (db.isDemo) openCleanWizard();
       }
       return true;
@@ -4068,7 +4126,7 @@
           if (msgEl) msgEl.textContent = "Verified! Lifetime Pass active.";
           closeModalById("licenseModal");
           renderScreen(false);
-          showToast("Lifetime Pass Activated");
+          showToast("Unlocked. This planner is yours.");
           if (db.isDemo) openCleanWizard();
         }
         return true;
@@ -4385,15 +4443,26 @@
       const nextEv = remainingEvents.find((e) => e.time && toMinutes(e.time) >= nowM) || remainingEvents[0];
       const openTasks = db.tasks.filter((t) => !t.done && (!t.deferUntil || t.deferUntil <= iso)).length;
 
-      let statusLine = "Clear slate. Capture your first priority.";
+      let statusLine = "Nothing planned yet. Type the first thing on your mind.";
+      let aheadLine = "";
+      if (!gap) {
+        for (let i = 1; i <= 14; i++) {
+          const ahead = shiftDate(d, i);
+          const first = eventsScheduledOn(toIsoDate(ahead))[0];
+          if (!first) continue;
+          aheadLine = "Nothing scheduled today. Next up: " + escHtml(first.title) + ", " + (i === 1 ? "tomorrow" : DOW_LONG[ahead.getDay()] + (i > 6 ? " " + ahead.getDate() : "")) + (first.time ? " at " + formatClock(first.time) : "") + ".";
+          break;
+        }
+      }
+      if (aheadLine) statusLine = aheadLine;
       if (nextEv) {
         statusLine = (gap ? "First open block: " : "Next block: ") + escHtml(nextEv.title) + (nextEv.time ? (" at " + formatClock(nextEv.time)) : "") + ".";
       } else if (gap) {
-        statusLine = gap < 0 ? (rec.journal.trim() ? escHtml(rec.journal) : "Anything you change here is saved to this day.") : "Set the Top 3 and the agenda before the day starts.";
+        statusLine = gap < 0 ? (rec.journal.trim() ? escHtml(rec.journal) : "Anything you change here is saved to this day.") : "Set your Top 3 and schedule before the day starts.";
       } else if (todaysEvents.length) {
-        statusLine = "Schedule cleared. " + (openTasks ? (openTasks + " open in task queue.") : "Rest well.");
-      } else if (openTasks) {
-        statusLine = openTasks + " open in task queue, nothing timed on clock.";
+        statusLine = "Schedule cleared. " + (openTasks ? (openTasks + " still on your to-do list.") : "Rest well.");
+      } else if (openTasks && !aheadLine) {
+        statusLine = openTasks + " on your to-do list, nothing scheduled.";
       }
 
       const jan1 = new Date(cfg.planYear, 0, 1);
@@ -4402,7 +4471,7 @@
       if (countdown > 0) {
         const prepPct = clamp(100 - Math.round((countdown / 30) * 100), 4, 100);
         yearBarHtml = '<div class="flex-row"><span class="mono-lbl flex-1">' + countdown + (countdown === 1 ? " DAY" : " DAYS") + " TO " + cfg.planYear +
-          '</span><span class="mono-lbl">' + (cfg.graceShield ? "SHIELD ARMED" : "STRICT STREAKS") + '</span></div>' +
+          '</span><span class="mono-lbl">' + (cfg.graceShield ? "GRACE DAY READY" : "NO GRACE DAY") + '</span></div>' +
           '<div class="track-bar"><i ' + tweenStyle("hero-yr", prepPct) + '></i></div>';
       } else {
         const doy = dayOfYearNum(d);
@@ -4415,7 +4484,7 @@
 
       return '<div class="flex-row" style="align-items:flex-start;justify-content:space-between;gap:14px">' +
         '<div style="min-width:0">' +
-          '<div class="mono-lbl">' + DOW_LONG[d.getDay()].toUpperCase() + ' // ' + (gap ? d.getFullYear() : (cfg.graceShield ? 'GRACE SHIELD ON' : 'STRICT')) + '</div>' +
+          '<div class="mono-lbl">' + DOW_LONG[d.getDay()].toUpperCase() + ' // ' + (gap ? d.getFullYear() : d.getFullYear()) + '</div>' +
           '<div class="hero-date-big">' + MONTHS_LONG[d.getMonth()].slice(0, 3) + ' <em>' + d.getDate() + '</em></div>' +
           '<div class="day-nav">' +
             '<button type="button" class="icon-btn xs" data-act="day-shift" data-dir="-1" aria-label="Previous day">' + svgIcon("left") + '</button>' +
@@ -4437,16 +4506,16 @@
     },
 
     dump() {
-      const samples = ["deep work tomorrow 9am for 90m", "mobility every day 7:30am", "send invoice by fri !high"];
-      return renderCardHeader("bolt", "Brain Dump & Sorter", "natural language") +
-        '<textarea class="input-field" aria-label="Brain Dump" id="dumpInput" data-preserve rows="3" placeholder="design review thu 2pm for 45m&#10;gym every mon wed fri 7am&#10;order matte notebook"></textarea>' +
+      const samples = ["lunch with Sam tomorrow 1pm", "walk every day 6pm", "pay rent by fri"];
+      return renderCardHeader("bolt", "Brain Dump", "just type it") +
+        '<textarea class="input-field" aria-label="Brain Dump" id="dumpInput" data-preserve rows="3" placeholder="dentist fri 3pm&#10;gym every mon wed fri 7am&#10;buy birthday card"></textarea>' +
         '<div class="flex-row flex-wrap" style="gap:6px">' +
           samples.map((s) => '<button type="button" class="chip-btn" data-act="dump-chip" data-sample="' + escHtml(s) + '">+ ' + escHtml(s) + '</button>').join("") +
         '</div>' +
         '<div class="flex-row">' +
           '<button type="button" class="icon-btn" id="micDictateBtn" data-act="mic-dictate" title="Voice Dictation" aria-label="Voice Dictation">' + svgIcon("mic") + '</button>' +
-          '<span class="mono-lbl flex-1">CMD/CTRL + ENTER</span>' +
-          '<button type="button" class="btn go sm" data-act="dump-sort">Sort Into Board ' + svgIcon("defer") + '</button>' +
+          '<span class="mono-lbl flex-1">ONE THING PER LINE</span>' +
+          '<button type="button" class="btn go sm" data-act="dump-sort">Sort It For Me ' + svgIcon("defer") + '</button>' +
         '</div>';
     },
 
@@ -4454,13 +4523,13 @@
       const rec = peekDay(activeIso());
       const carry = peekDay(toIsoDate(shiftDate(activeDate(), -1))).top3.filter((t) => t.text.trim() && !t.done).length;
       const doneCnt = rec.top3.filter((t) => t.done).length;
-      const placeholders = ["Primary non-negotiable", "Second outcome", "Third outcome"];
-      return renderCardHeader("target", "Top 3 Outcomes", doneCnt + "/3") +
+      const placeholders = ["The one that matters most", "Second", "Third"];
+      return renderCardHeader("target", "Top 3 Today", doneCnt + "/3") +
         '<div class="scroll-list" style="flex:1;justify-content:center">' +
           rec.top3.map((item, idx) =>
             '<div class="list-row' + (item.done ? " is-done" : "") + '" data-key="top3_' + idx + '">' +
               renderCheckBtn(item.done, "top3-toggle", 'data-idx="' + idx + '"', "top3_" + idx) +
-              '<input type="text" class="row-txt" data-inp="top3-text" data-idx="' + idx + '" value="' + escHtml(item.text) + '" title="' + escHtml(item.text) + '" aria-label="Outcome ' + (idx + 1) + '" placeholder="' + placeholders[idx] + '">' +
+              '<input type="text" class="row-txt" data-inp="top3-text" data-idx="' + idx + '" value="' + escHtml(item.text) + '" title="' + escHtml(item.text) + '" aria-label="Top 3, number ' + (idx + 1) + '" placeholder="' + placeholders[idx] + '">' +
               (item.text.trim() ? '<button type="button" class="sh-pill-btn" data-act="top3-focus" data-idx="' + idx + '" title="Start 25m Sprint">25m</button>' : '') +
             '</div>'
           ).join("") +
@@ -4505,11 +4574,11 @@
       });
 
       const doneTotal = evs.filter((e) => rec.doneEvents && rec.doneEvents[e.id]).length;
-      return renderCardHeader("clock", "Time-Blocked Agenda", evs.length ? (doneTotal + " of " + evs.length) : "empty") +
+      return renderCardHeader("clock", "Schedule", evs.length ? (doneTotal + " of " + evs.length) : "empty") +
         '<div class="scroll-list" style="flex:1">' +
-          (bodyHtml || '<div class="muted-copy" style="padding:10px 0">No timed blocks yet. Type "client sync 2pm for 45m" below.</div>') +
+          (bodyHtml || '<div class="muted-copy" style="padding:10px 0">Nothing scheduled yet. Try "lunch with Sam 1pm" below.</div>') +
         '</div>' +
-        '<input type="text" class="input-field" data-preserve aria-label="Add a block" data-enter="add-today-plan" placeholder="Add block: deep work 11am for 90m">';
+        '<input type="text" class="input-field" data-preserve aria-label="Add a block" data-enter="add-today-plan" placeholder="Add: yoga 6pm for 45m">';
     },
 
     habits() {
@@ -4535,10 +4604,10 @@
         const curVal = (rec.habitVals && Number(rec.habitVals[h.id])) || 0;
         const streak = computeHabitStreak(h);
 
-        let subMeta = sw.label;
-        if (h.mode === "count") subMeta += " // " + curVal + "/" + h.target + (h.unit ? (" " + h.unit) : "");
-        else if (h.mode === "minutes") subMeta += " // " + curVal + "/" + h.target + "m";
-        else if (streak > 0) subMeta += " // " + streak + "d run";
+        let subMeta = "Once today";
+        if (h.mode === "count") subMeta = curVal + " of " + h.target + (h.unit ? (" " + h.unit) : "");
+        else if (h.mode === "minutes") subMeta = curVal + " of " + h.target + " min";
+        else if (streak > 0) subMeta = streak + (streak === 1 ? " day" : " days") + " in a row";
 
         let controlsHtml = "";
         if (h.mode === "count") {
@@ -4560,7 +4629,7 @@
               return '<i class="' + (isHabitCompleteOn(h, wIso) ? "on" : "") + (wIso === iso ? " td" : "") + '"></i>';
             }).join("") +
           '</span>' +
-          (streak ? '<span class="mono-lbl" style="font-weight:700">' + streak + 'd</span>' : '');
+          '';
         }
 
         return '<div class="slate-habit-row' + (done ? " complete" : "") + inkCls + sheenCls + '" data-sw="' + escHtml(sw.id) + '" data-key="hrow_' + h.id + '">' +
@@ -4577,9 +4646,9 @@
         '</div>';
       }).join("");
 
-      return renderCardHeader("repeat", "Greyscale Habits", sched.length ? (doneCnt + "/" + sched.length + " today") : "") +
+      return renderCardHeader("repeat", "Habits", sched.length ? (doneCnt + "/" + sched.length + " today") : "") +
         '<div class="scroll-list">' +
-          (rowsHtml || '<div class="muted-copy">No routines scheduled today. Customize under Setup.</div>') +
+          (rowsHtml || '<div class="muted-copy">No habits today. Add or change them in Setup.</div>') +
         '</div>';
     },
 
@@ -4591,7 +4660,7 @@
       for (let i = 0; i < goal; i++) {
         pips += '<i class="' + (i < rec.water ? "filled" : "") + '"></i>';
       }
-      return renderCardHeader("drop", "Hydration", rec.water >= goal ? "goal hit" : "") +
+      return renderCardHeader("drop", "Water", rec.water >= goal ? "goal hit" : "") +
         '<div class="water-wrap">' +
           '<div class="water-cup" data-act="water-step" data-delta="1" role="button" tabindex="0" title="Tap to pour a glass" aria-label="Add glass of water">' +
             '<div class="liquid-lvl" ' + tweenStyle("water-lvl", pct) + '></div>' +
@@ -4700,14 +4769,14 @@
           }).join("") +
         '</div>';
 
-      return renderCardHeader("wave", "Check-In", "") +
+      return renderCardHeader("wave", "Mood & Energy", "") +
         '<div><div class="mono-lbl" style="margin-bottom:5px">MOOD' + (rec.mood ? (" // " + moodWords[rec.mood - 1].toUpperCase()) : "") + '</div>' + buildScale("mood", moodWords) + '</div>' +
         '<div><div class="mono-lbl" style="margin-bottom:5px">ENERGY' + (rec.energy ? (" // " + energyWords[rec.energy - 1].toUpperCase()) : "") + '</div>' + buildScale("energy", energyWords) + '</div>';
     },
 
     streaks() {
       const list = db.config.abstinence || [];
-      return renderCardHeader("shield", "Days Since", "clean runs") +
+      return renderCardHeader("shield", "Days Since", "") +
         '<div class="scroll-list" style="flex:1">' +
           (list.map((item) => {
             const days = item.startedOn ? Math.max(0, diffDays(item.startedOn, todayIso())) : 0;
@@ -4728,9 +4797,9 @@
               '</div>' +
               '<button type="button" class="btn sm" data-act="abst-reset" data-id="' + item.id + '">Reset</button>' +
             '</div>';
-          }).join("") || '<div class="muted-copy">Track days since quitting a distraction or habit.</div>') +
+          }).join("") || '<div class="muted-copy">Count the days since you gave something up.</div>') +
         '</div>' +
-        '<input type="text" class="input-field" data-preserve data-enter="add-abstinence" placeholder="Track clean run: no late caffeine...">';
+        '<input type="text" class="input-field" data-preserve data-enter="add-abstinence" placeholder="Add one: no late caffeine">';
     },
 
     journal() {
@@ -4742,8 +4811,8 @@
         .reverse()
         .slice(0, 2);
 
-      return renderCardHeader("pen", "One-Line Daily Log", "") +
-        '<textarea class="input-field" style="flex:1" rows="2" aria-label="One-line daily log" data-inp="journal-text" placeholder="One sentence worth keeping from today...">' + escHtml(rec.journal) + '</textarea>' +
+      return renderCardHeader("pen", "One-Line Journal", "") +
+        '<textarea class="input-field" style="flex:1" rows="2" aria-label="One-line journal" data-inp="journal-text" placeholder="One sentence worth keeping from today...">' + escHtml(rec.journal) + '</textarea>' +
         recent.map((k) => {
           const dt = fromIsoDate(k);
           return '<div class="muted-copy" style="font-size:12px"><span class="mono-lbl">' + DOW_SHORT[dt.getDay()].toUpperCase() + " " + dt.getDate() + ':</span> ' + escHtml(db.days[k].journal) + '</div>';
@@ -4759,7 +4828,7 @@
         return false;
       });
 
-      return renderCardHeader("compass", String(cfg.planYear) + " Compass", "") +
+      return renderCardHeader("compass", String(cfg.planYear) + " at a Glance", "") +
         '<div class="display-num" style="font-size:42px;text-transform:uppercase;overflow-wrap:anywhere">' +
           (cfg.yearWord ? escHtml(cfg.yearWord) : '<span style="opacity:0.32">SET WORD</span>') +
         '</div>' +
@@ -4769,7 +4838,7 @@
               renderCheckBtn(false, "goal-step-toggle", 'data-gid="' + nextStep.goal.id + '" data-sidx="' + nextStep.stepIdx + '"', "") +
               '<span class="row-txt" style="white-space:normal;font-size:13px">' + escHtml(nextStep.goal.steps[nextStep.stepIdx].text) + '</span>' +
             '</div>'
-          : '<div class="muted-copy">Define your annual theme and milestones.</div>') +
+          : '<div class="muted-copy">Pick a word and a few goals for the year.</div>') +
         '<div class="flex-1"></div>' +
         '<button type="button" class="btn sm" data-act="nav-tab" data-view="year">Open ' + cfg.planYear + ' ' + svgIcon("right") + '</button>';
     }
@@ -4800,7 +4869,7 @@
       '<div class="brand-lockup">' +
         '<div class="brand-tile"><div class="brand-tile-inner"></div></div>' +
         '<span class="brand-word">' + escHtml(db.config.workspaceTitle || "SLATE") + '</span>' +
-        (isEmbedBoard ? '' : '<span class="badge-mono' + (isPro ? " pro" : "") + '">' + (isPro ? "PRO // LIFETIME" : "PLAYGROUND") + '</span>') +
+        (isEmbedBoard ? '' : '<span class="badge-mono' + (isPro ? " pro" : "") + '">' + (isPro ? "PRO // LIFETIME" : "SAMPLE") + '</span>') +
       '</div>' +
       '<nav class="pill-nav" aria-label="Workspace Views">' +
         tabs.map(([id, lbl, ic]) =>
@@ -4826,6 +4895,7 @@
       const visibleCards = lay.order.filter((cid) => TODAY_CARDS[cid] && !lay.hidden.includes(cid));
       const isEssentials = visibleCards.length === ESSENTIAL_CARDS.length && ESSENTIAL_CARDS.every((cid) => visibleCards.includes(cid));
       return '<div class="bento-grid today-grid' + (isEssentials ? " is-essentials" : "") + '">' +
+        (showStarter() ? '<div class="starter-strip" id="starterStrip">' + starterStripHtml() + '</div>' : '') +
         visibleCards.map((cid, idx) =>
           '<section class="bento-card ' + (CARD_SPANS[cid] || "span-3") + '" id="card-' + cid + '" style="animation-delay:' + (idx * 30) + 'ms">' +
             TODAY_CARDS[cid]() +
@@ -4985,15 +5055,15 @@
           '</div>' +
         '</section>' +
         '<section class="bento-card span-7">' +
-          renderCardHeader("repeat", "Weekly Habit Matrix", "tap any circle") +
+          renderCardHeader("repeat", "This Week's Habits", "tap any circle") +
           (habits.length ? matrixHtml : '<div class="muted-copy">Add habits under Setup.</div>') +
         '</section>' +
         '<section class="bento-card span-5">' +
-          renderCardHeader("wave", "Week Telemetry", "") +
+          renderCardHeader("wave", "Week in Numbers", "") +
           '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
             statTile(avgScore, "%", "AVG SCORE") +
             statTile(avgSleep, "h", "AVG SLEEP") +
-            statTile(waterHitDays, "/7", "HYDRATION") +
+            statTile(waterHitDays, "/7", "WATER GOAL") +
             statTile(moveSum.toLocaleString(), db.config.targets.moveUnit === "steps" ? "" : "m", "MOVEMENT") +
             statTile(pagesSum, "p", "PAGES READ") +
             statTile(tasksDoneWk, "", "TASKS DONE") +
@@ -5064,26 +5134,26 @@
 
       return '<div class="bento-grid">' +
         '<section class="bento-card span-7 featured">' +
-          renderCardHeader("compass", "North Star Theme // " + cfg.planYear, "") +
+          renderCardHeader("compass", "Your Word for " + cfg.planYear, "") +
           '<input type="text" class="year-word-input" aria-label="Word of the year" data-inp="year-word" value="' + escHtml(cfg.yearWord) + '" placeholder="ONE WORD" maxlength="18">' +
           '<input type="text" class="underline-input" aria-label="Why this word" data-inp="year-why" value="' + escHtml(cfg.yearWhy) + '" placeholder="Why this word? One grounding sentence.">' +
           '<div class="flex-1"></div>' +
           '<div class="flex-row flex-wrap">' +
-            '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' Architect ' + cfg.planYear + ' with AI Coach</button>' +
-            '<span class="muted-copy" style="font-size:12px">Copies your radar &amp; goals to generate a custom JSON setup blueprint.</span>' +
+            '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' Plan ' + cfg.planYear + ' with an AI chat</button>' +
+            '<span class="muted-copy" style="font-size:12px">Optional. Copies a prompt with your goals for ChatGPT or Claude. Paste its answer in Setup.</span>' +
           '</div>' +
         '</section>' +
 
         '<section class="bento-card span-5 row-2">' +
-          renderCardHeader("target", count + "-Axis Life Architecture", "avg " + avgDom + "/10") +
+          renderCardHeader("target", "Life Wheel", "avg " + avgDom + "/10") +
           '<svg class="life-radar-svg" id="lifeRadarSvg" viewBox="-22 0 364 320" style="flex:1;align-self:center">' +
             ringsSvg + spokesSvg + polySvg + labelsSvg + handlesSvg +
           '</svg>' +
-          '<div class="muted-copy">Highest leverage bottleneck: <strong style="color:var(--ink)">' + escHtml(weakest ? weakest.name : "-") + '</strong>. Drag any vertex on the wheel.</div>' +
+          '<div class="muted-copy">Needs the most care: <strong style="color:var(--ink)">' + escHtml(weakest ? weakest.name : "-") + '</strong>. Drag any point on the wheel to change it.</div>' +
         '</section>' +
 
         '<section class="bento-card span-7">' +
-          renderCardHeader("wave", "Domain Calibration (1 to 10)", "scrub bars or drag radar") +
+          renderCardHeader("wave", "Rate Each Area, 1 to 10", "or drag the wheel") +
           '<div class="domain-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px">' +
             doms.map((dm, i) =>
               '<div class="domain-row" data-ridx="' + i + '">' +
@@ -5101,11 +5171,11 @@
 
         '<section class="bento-card span-12">' +
           '<div class="flex-row flex-wrap">' +
-            '<div class="flex-1">' + renderCardHeader("cal", dispYear + " Greyscale Consistency Matrix", loggedDays + " active days") + '</div>' +
+            '<div class="flex-1">' + renderCardHeader("cal", dispYear + ", Day by Day", loggedDays + " active days") + '</div>' +
             '<button type="button" class="icon-btn sm" data-act="matrix-year" data-dir="-1" aria-label="Previous year">' + svgIcon("left") + '</button>' +
             '<button type="button" class="icon-btn sm" data-act="matrix-year" data-dir="1" aria-label="Next year">' + svgIcon("right") + '</button>' +
             '<button type="button" class="btn go sm" data-act="year-replay">' +
-              svgIcon(yearReplayTimer ? "pause" : "play") + (yearReplayTimer ? " Stop Replay" : " Replay 365-Day Time-Lapse") +
+              svgIcon(yearReplayTimer ? "pause" : "play") + (yearReplayTimer ? " Stop Replay" : " Replay the Year") +
             '</button>' +
           '</div>' +
           '<div class="year-scroll"><div class="year-pixels">' + pixelsHtml + '</div></div>' +
@@ -5114,8 +5184,8 @@
 
         '<section class="bento-card span-12">' +
           '<div class="flex-row">' +
-            '<h2 style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;flex:1">Annual Milestones // ' + cfg.planYear + '</h2>' +
-            '<button type="button" class="btn go sm" data-act="goal-add">' + svgIcon("plus") + ' New Milestone</button>' +
+            '<h2 style="font-family:var(--font-display);font-size:34px;text-transform:uppercase;flex:1">Goals for ' + cfg.planYear + '</h2>' +
+            '<button type="button" class="btn go sm" data-act="goal-add">' + svgIcon("plus") + ' New Goal</button>' +
           '</div>' +
           '<div class="goals-grid">' +
             (cfg.goals.map((g) => {
@@ -5132,7 +5202,7 @@
                   '<span class="mono-lbl">' + pct + '%</span>' +
                   '<button type="button" class="mini-del" style="opacity:0.8" data-act="goal-del" data-gid="' + g.id + '" title="Delete milestone">' + svgIcon("trash") + '</button>' +
                 '</div>' +
-                '<input type="text" style="font-weight:700;font-size:15.5px;width:100%" data-inp="goal-title" data-gid="' + g.id + '" value="' + escHtml(g.title) + '" placeholder="Milestone outcome...">' +
+                '<input type="text" style="font-weight:700;font-size:15.5px;width:100%" data-inp="goal-title" data-gid="' + g.id + '" value="' + escHtml(g.title) + '" placeholder="What do you want to get done?">' +
                 '<div class="track-bar"><i ' + tweenStyle("gl_" + g.id, pct) + '></i></div>' +
                 (g.steps || []).map((st, sIdx) =>
                   '<div class="list-row' + (st.done ? " is-done" : "") + '" style="padding:4px 0">' +
@@ -5142,9 +5212,9 @@
                     '<button type="button" class="mini-del" aria-label="Delete step" data-act="goal-step-del" data-gid="' + g.id + '" data-sidx="' + sIdx + '">' + svgIcon("close") + '</button>' +
                   '</div>'
                 ).join("") +
-                '<input type="text" class="underline-input" style="font-size:13px;margin-top:auto" data-preserve data-enter="add-goal-step" data-gid="' + g.id + '" placeholder="+ Add concrete step and press Enter">' +
+                '<input type="text" class="underline-input" style="font-size:13px;margin-top:auto" data-preserve data-enter="add-goal-step" data-gid="' + g.id + '" placeholder="+ Add a small step and press Enter">' +
               '</div>';
-            }).join("") || '<div class="muted-copy">No milestones added yet. Click New Milestone above.</div>') +
+            }).join("") || '<div class="muted-copy">No goals yet. Click New Goal above.</div>') +
           '</div>' +
         '</section>' +
       '</div>';
@@ -5164,12 +5234,12 @@
       return '<div class="notes-shell">' +
         '<section class="bento-card">' +
           '<div class="flex-row">' +
-            '<h2 style="font-family:var(--font-display);font-size:32px;text-transform:uppercase;flex:1">Notes Vault</h2>' +
+            '<h2 style="font-family:var(--font-display);font-size:32px;text-transform:uppercase;flex:1">Notes</h2>' +
             '<select class="btn sm" data-inp="note-template" aria-label="New note from a template"><option value="">Template</option>' +
               Object.keys(NOTE_TEMPLATES).map((k) => '<option value="' + k + '">' + NOTE_TEMPLATES[k].name + '</option>').join("") + '</select>' +
             '<button type="button" class="icon-btn go sm" data-act="note-add" title="New Note" aria-label="New Note">' + svgIcon("plus") + '</button>' +
           '</div>' +
-          '<input type="text" class="input-field" data-preserve aria-label="Search notes" data-inp="note-search" value="' + escHtml(noteSearchQuery) + '" placeholder="Search local vault...">' +
+          '<input type="text" class="input-field" data-preserve aria-label="Search notes" data-inp="note-search" value="' + escHtml(noteSearchQuery) + '" placeholder="Search notes...">' +
           '<div class="scroll-list" style="flex:1">' +
             (sorted.map((n) =>
               '<button type="button" class="note-nav-btn' + (n.id === db.activeNoteId ? " active" : "") + '" data-act="note-select" data-id="' + n.id + '" data-key="nv_' + n.id + '">' +
@@ -5208,19 +5278,19 @@
       return '<div class="bento-grid">' +
         /* 1. Profile & Protocol Rules */
         '<section class="bento-card span-4">' +
-          renderCardHeader("sliders", "Workspace & Rules", "") +
+          renderCardHeader("sliders", "Your Planner", "") +
           '<div class="setting-row"><span>Your first name</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" aria-label="Your first name" data-inp="cfg-user" value="' + escHtml(cfg.userName) + '" placeholder="Name"></div>' +
           '<div class="setting-row"><span>Header title</span><input type="text" class="input-field" style="width:155px;padding:6px 10px" aria-label="Header title" data-inp="cfg-title" value="' + escHtml(cfg.workspaceTitle) + '"></div>' +
           '<div class="setting-row"><span>Planning year</span><input type="number" class="input-field" style="width:96px;padding:6px 10px;text-align:center;font-family:var(--font-mono)" aria-label="Planning year" data-inp="cfg-year" value="' + cfg.planYear + '"></div>' +
           '<div class="setting-row"><span>Week starts on</span>' + buildSeg("weekStart", [[1, "Mon"], [0, "Sun"]], cfg.weekStart) + '</div>' +
           '<div class="setting-row"><span>Clock format</span>' + buildSeg("clockFormat", [[12, "12h"], [24, "24h"]], cfg.clockFormat) + '</div>' +
-          '<div class="setting-row"><span>Weekly Grace Shield<small>Forgives 1 off-day per 7 days</small></span>' + switchHtml(cfg.graceShield, "cfg-toggle", 'data-key="graceShield"', "Weekly Grace Shield") + '</div>' +
-          '<div class="setting-row"><span>Tactile sound chimes</span>' + switchHtml(cfg.soundFx, "cfg-toggle", 'data-key="soundFx"', "Tactile sound chimes") + '</div>' +
+          '<div class="setting-row"><span>Weekly Grace Day<small>Miss one day a week and keep your streak</small></span>' + switchHtml(cfg.graceShield, "cfg-toggle", 'data-key="graceShield"', "Weekly Grace Day") + '</div>' +
+          '<div class="setting-row"><span>Soft sounds</span>' + switchHtml(cfg.soundFx, "cfg-toggle", 'data-key="soundFx"', "Soft sounds") + '</div>' +
         '</section>' +
 
         /* 2. Calibrated Monochrome Look Studio */
         '<section class="bento-card span-4">' +
-          renderCardHeader("compass", "Monochrome Surfaces", "pure greyscale") +
+          renderCardHeader("compass", "Colors", "grey or warm") +
           '<div class="flex-row flex-wrap" style="gap:10px">' +
             Object.keys(LOOK_PRESETS).map((key) => {
               const p = LOOK_PRESETS[key];
@@ -5230,15 +5300,15 @@
           '</div>' +
           '<div class="mono-lbl">' + escHtml((LOOK_PRESETS[lk.preset] && LOOK_PRESETS[lk.preset].name) || "Custom Surface") + ' // ' + lk.bg + '</div>' +
           '<div class="setting-row"><span>Match my device<small>Light by day, dark by night, if your device does</small></span>' + switchHtml(lk.auto, "look-auto", "", "Match my device light or dark mode") + '</div>' +
-          '<div class="setting-row"><span>Ambient backdrop</span>' + buildSeg("backdrop", [["glow", "Glow"], ["wash", "Wash"], ["flat", "Flat"]], lk.backdrop) + '</div>' +
-          '<div class="setting-row"><span>Card elevation tint</span><input type="range" min="2" max="16" value="' + lk.tint + '" aria-label="Card elevation tint" data-inp="look-tint" style="width:140px"></div>' +
-          '<div class="setting-row"><span>Corner radius</span><input type="range" min="0" max="28" value="' + lk.radius + '" aria-label="Corner radius" data-inp="look-radius" style="width:140px"></div>' +
+          '<div class="setting-row"><span>Background</span>' + buildSeg("backdrop", [["glow", "Glow"], ["wash", "Wash"], ["flat", "Flat"]], lk.backdrop) + '</div>' +
+          '<div class="setting-row"><span>Card contrast</span><input type="range" min="2" max="16" value="' + lk.tint + '" aria-label="Card contrast" data-inp="look-tint" style="width:140px"></div>' +
+          '<div class="setting-row"><span>Rounded corners</span><input type="range" min="0" max="28" value="' + lk.radius + '" aria-label="Rounded corners" data-inp="look-radius" style="width:140px"></div>' +
         '</section>' +
 
         /* 3. Daily Bio Targets */
         '<section class="bento-card span-4">' +
           renderCardHeader("target", "Daily Targets", "") +
-          '<div class="setting-row"><span>Hydration<small>glasses per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="30" aria-label="Water target, glasses per day" data-inp="target-val" data-tkey="water" value="' + tgt.water + '"></div>' +
+          '<div class="setting-row"><span>Water<small>glasses per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="30" aria-label="Water target, glasses per day" data-inp="target-val" data-tkey="water" value="' + tgt.water + '"></div>' +
           '<div class="setting-row"><span>Sleep<small>hours per night</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="16" step="0.25" aria-label="Sleep target, hours per night" data-inp="target-val" data-tkey="sleep" value="' + tgt.sleep + '"></div>' +
           '<div class="setting-row"><span>Movement<small>' + buildSeg("moveUnit", [["min", "Min"], ["steps", "Steps"]], tgt.moveUnit) + '</small></span><input type="number" class="input-field" style="width:96px;text-align:center;font-family:var(--font-mono)" min="1" aria-label="Movement target per day" data-inp="target-val" data-tkey="move" value="' + tgt.move + '"></div>' +
           '<div class="setting-row"><span>Reading<small>pages per day</small></span><input type="number" class="input-field" style="width:86px;text-align:center;font-family:var(--font-mono)" min="1" max="999" aria-label="Reading target, pages per day" data-inp="target-val" data-tkey="pages" value="' + tgt.pages + '"></div>' +
@@ -5246,7 +5316,7 @@
 
         /* 4. Multi-Mode Greyscale Habits Studio */
         '<section class="bento-card span-8">' +
-          renderCardHeader("repeat", "Greyscale Habit Studio", "Yes/No, Count, or Focus Timer + 6 Swatches") +
+          renderCardHeader("repeat", "Habits", "yes or no, a count, or minutes") +
           '<div class="scroll-list" style="gap:6px">' +
             cfg.habits.map((h) =>
               '<div class="setting-row" style="flex-wrap:wrap;gap:8px" data-key="hcfg_' + h.id + '">' +
@@ -5273,12 +5343,12 @@
               '</div>'
             ).join("") +
           '</div>' +
-          '<input type="text" class="input-field" data-preserve aria-label="Add a habit" data-enter="add-habit" placeholder="+ Add new routine (e.g. Evening Stretch) and press Enter">' +
+          '<input type="text" class="input-field" data-preserve aria-label="Add a habit" data-enter="add-habit" placeholder="+ Add a habit, such as Evening Stretch, and press Enter">' +
         '</section>' +
 
         /* 5. Today Bento Card Visibility & Order */
         '<section class="bento-card span-4">' +
-          renderCardHeader("list", "Today Bento Modules", "reorder or hide") +
+          renderCardHeader("list", "Cards on Today", "reorder or hide") +
           '<div class="muted-copy">' + escHtml(scoreRuleText()) + '</div>' +
           '<div class="scroll-list" style="max-height:310px">' +
             cfg.layout.order.filter((cid) => TODAY_CARDS[cid]).map((cid) =>
@@ -5295,29 +5365,29 @@
 
         /* 6. Borderless Notion /embed & Offline Mobile PWA */
         '<section class="bento-card span-6 featured">' +
-          renderCardHeader("embed", "Borderless Notion /embed & Mobile App", "Notion #191919 ready") +
-          '<div class="muted-copy">Notion Dark (#191919), Obsidian (#0E0E0E), and Paper Grey (#F4F4F4) sit completely flat inside Notion pages. Your link carries your habits and targets, never your license key. What you log inside Notion is stored separately from this board.</div>' +
+          renderCardHeader("embed", "Notion & Phone App", "") +
+          '<div class="muted-copy">Copy this link, then type /embed on a Notion page and paste it. Your link carries your habits and targets, never your license key. What you log inside Notion is stored separately from this board.</div>' +
           '<div class="flex-row">' +
             '<input type="text" class="input-field" id="notionEmbedUrlField" aria-label="Notion embed link" readonly value="' + escHtml(embedUrl) + '" style="font-family:var(--font-mono);font-size:11.5px;flex:1">' +
-            '<button type="button" class="btn go sm" data-act="copy-embed-url">Copy /embed URL</button>' +
+            '<button type="button" class="btn go sm" data-act="copy-embed-url">Copy Notion link</button>' +
           '</div>' +
           '<div class="flex-row flex-wrap">' +
-            '<button type="button" class="btn sm" data-act="toggle-embed-preview">Preview Compact Embed</button>' +
-            '<button type="button" class="btn sm" id="pwaInstallTrigger" data-act="install-pwa" style="display:none">Install Offline App</button>' +
-            '<span class="mono-lbl">iOS Safari: Share -&gt; Add to Home Screen</span>' +
+            '<button type="button" class="btn sm" data-act="toggle-embed-preview">Preview It</button>' +
+            '<button type="button" class="btn sm" id="pwaInstallTrigger" data-act="install-pwa" style="display:none">Install App</button>' +
+            '<span class="mono-lbl">iPhone: Share, then Add to Home Screen</span>' +
           '</div>' +
         '</section>' +
 
         /* 7. AI Coach Blueprint Loader */
         '<section class="bento-card span-6">' +
-          renderCardHeader("bolt", "Architect With AI (Claude / ChatGPT / Gemini)", "") +
+          renderCardHeader("bolt", "Set Up With an AI Chat (optional)", "") +
           '<div class="flex-row flex-wrap">' +
-            '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' 1. Copy AI Interview Prompt</button>' +
-            '<span class="muted-copy" style="font-size:12px">2. Paste the JSON blueprint from your AI below:</span>' +
+            '<button type="button" class="btn go sm" data-act="copy-ai-year">' + svgIcon("copy") + ' 1. Copy the prompt</button>' +
+            '<span class="muted-copy" style="font-size:12px">2. Paste it into ChatGPT, Claude or Gemini, then paste the answer here:</span>' +
           '</div>' +
           '<textarea class="input-field" id="aiBlueprintBox" aria-label="AI blueprint JSON" data-preserve rows="3" style="font-family:var(--font-mono);font-size:11.5px" placeholder=\'{"userName":"Alex","yearWord":"SIGNAL","habits":[{"name":"Deep Work","mode":"minutes","target":90,"swatch":"hatch"}]}\'></textarea>' +
           '<div class="flex-row">' +
-            '<button type="button" class="btn sm" data-act="load-ai-blueprint">3. Apply AI Blueprint</button>' +
+            '<button type="button" class="btn sm" data-act="load-ai-blueprint">3. Add it to my board</button>' +
           '</div>' +
         '</section>' +
 
@@ -5339,20 +5409,20 @@
 
         /* 10. Local-First Backups, Cross-Device Sync & License Status */
         '<section class="bento-card span-12">' +
-          renderCardHeader("copy", "Local-First Vault, Cross-Device Sync & License", license.unlocked ? "PRO // LIFETIME ACTIVE" : "PLAYGROUND MODE") +
+          renderCardHeader("copy", "Backup, Devices & Key", license.unlocked ? "UNLOCKED" : "SAMPLE BOARD") +
           '<div class="muted-copy">Your board lives in this browser. Clearing site data erases it, so keep a backup file. ' + (db.lastBackupIso ? 'Last backup: ' + dueLabelPast(db.lastBackupIso) + '.' : 'You have not made a backup yet.') + '</div>' +
           '<div class="flex-row flex-wrap" style="gap:8px">' +
             '<button type="button" class="btn sm" data-act="open-snapshots">Restore Earlier Version</button>' +
-            '<button type="button" class="btn sm" data-act="export-json">Export JSON Backup</button>' +
-            '<button type="button" class="btn sm" data-act="import-json-trigger">Import JSON Backup</button>' +
-            '<button type="button" class="btn sm" data-act="export-csv">Export .CSV</button>' +
-            '<button type="button" class="btn sm" data-act="export-ics">Export .ICS Calendar</button>' +
-            '<button type="button" class="btn sm" data-act="import-ics-trigger">Import .ICS Calendar</button>' +
-            '<button type="button" class="btn sm" data-act="export-notes-md">Export .MD Notes</button>' +
-            '<button type="button" class="btn sm" data-act="open-sync">Sync With Another Device</button>' +
+            '<button type="button" class="btn sm" data-act="export-json">Save a Backup</button>' +
+            '<button type="button" class="btn sm" data-act="import-json-trigger">Open a Backup</button>' +
+            '<button type="button" class="btn sm" data-act="export-csv">Export Spreadsheet (.csv)</button>' +
+            '<button type="button" class="btn sm" data-act="export-ics">Export Calendar (.ics)</button>' +
+            '<button type="button" class="btn sm" data-act="import-ics-trigger">Import Calendar (.ics)</button>' +
+            '<button type="button" class="btn sm" data-act="export-notes-md">Export Notes (.md)</button>' +
+            '<button type="button" class="btn sm" data-act="open-sync">Move to Another Device</button>' +
             '<div class="flex-1"></div>' +
-            '<button type="button" class="btn sm" data-act="open-clean-wizard">Start Clean Day-1 Board</button>' +
-            '<button type="button" class="btn sm" data-act="load-playground">Load 365-Day Sample Data</button>' +
+            '<button type="button" class="btn sm" data-act="open-clean-wizard">Start a New Board</button>' +
+            '<button type="button" class="btn sm" data-act="load-playground">See the Sample Board</button>' +
             '<button type="button" class="btn sm go" data-act="open-license">' + (license.unlocked ? "License Active" : "Activate Key") + '</button>' +
           '</div>' +
           '<div class="mono-lbl">SLATE ' + APP_VERSION + '</div>' +
@@ -5410,6 +5480,8 @@
         patchDom(cardEl, TODAY_CARDS[cid]());
       }
     });
+    const strip = qs("#starterStrip");
+    if (strip) patchDom(strip, starterStripHtml());
     postRenderEffects();
     const newHero = prevMetricCache["hero-score"] || 0;
     if (newHero === 100 && prevHero < 100) {
@@ -5936,24 +6008,60 @@
      2-STEP START CLEAN DAY-1 BOARD WIZARD & COMMAND PALETTE (CMD/CTRL + K)
      ============================================================================ */
   const STARTER_ROUTINES = [
-    { name: "Deep Work Sprint",    mode: "minutes", target: 90, unit: "min", swatch: "hatch",    days: [1,2,3,4,5] },
-    { name: "Morning Mobility",    mode: "minutes", target: 15, unit: "min", swatch: "silver",   days: [0,1,2,3,4,5,6] },
-    { name: "Strength Session",    mode: "minutes", target: 45, unit: "min", swatch: "graphite", days: [1,3,5] },
-    { name: "Read 25 Pages",       mode: "boolean", target: 1,  unit: "",    swatch: "stark",    days: [0,1,2,3,4,5,6] },
-    { name: "Zero Screens by 10p", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] },
-    { name: "Evening Reset",       mode: "boolean", target: 1,  unit: "",    swatch: "ash",      days: [0,1,2,3,4,5,6] }
+    { name: "Focused Work",        mode: "minutes", target: 60, unit: "min", swatch: "hatch",    days: [1,2,3,4,5] },
+    { name: "Move My Body",        mode: "minutes", target: 20, unit: "min", swatch: "silver",   days: [0,1,2,3,4,5,6] },
+    { name: "Strength Workout",    mode: "minutes", target: 45, unit: "min", swatch: "graphite", days: [1,3,5] },
+    { name: "Read a Few Pages",    mode: "boolean", target: 1,  unit: "",    swatch: "stark",    days: [0,1,2,3,4,5,6] },
+    { name: "Screens Off by 10pm", mode: "boolean", target: 1,  unit: "",    swatch: "pewter",   days: [0,1,2,3,4] },
+    { name: "Evening Tidy-Up",     mode: "boolean", target: 1,  unit: "",    swatch: "ash",      days: [0,1,2,3,4,5,6] }
   ];
-  let wizardState = { step: 1, selected: [0, 1, 3, 4], preset: "notion-dark", grace: true, userName: "", cards: "essentials" };
+  let wizardState = { step: 1, selected: [0, 1, 3, 4], preset: "notion-dark", grace: true, userName: "", cards: "essentials", first: "" };
+
+  /* Safari can clear a site's saved data; an app opened from the Home Screen keeps its own */
+  function needsHomeScreenTip() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return ios && isHosted() && !navigator.standalone;
+  }
+
+  function keepWizardFirst() {
+    const inp = qs("#wizFirstInput");
+    if (inp) wizardState.first = inp.value.trim();
+  }
+  function placementText(res) {
+    const rec = res.record;
+    if (res.bucket === "task") return '"' + rec.text + '" is on your To-Do List.';
+    if (rec.repeatDays) return '"' + rec.title + '" now repeats on your calendar.';
+    const d = fromIsoDate(rec.date);
+    return '"' + rec.title + '" is on ' + (rec.date === todayIso() ? "today" : DOW_LONG[d.getDay()] + " " + d.getDate()) + (rec.time ? " at " + formatClock(rec.time) : "") + ".";
+  }
+
+  /* First steps, shown on a new board until they are done or dismissed */
+  function starterStripHtml() {
+    const today = peekDay(todayIso());
+    const steps = [
+      [db.events.length || db.tasks.length, "Type something you need to do", "dumpInput"],
+      [today.top3.some((t) => t.text.trim()), "Pick what matters most today", "top3"],
+      [db.config.habits.some((h) => habitProgressPct(h, todayIso()) >= 100), "Tick off one habit", "habits"]
+    ];
+    const left = steps.filter((x) => !x[0]).length;
+    return '<strong>' + (left ? "Three small steps to start" : "That is all Slate needs from you each day.") + '</strong>' +
+      steps.map((x, i) => '<button type="button" class="starter-step' + (x[0] ? " done" : "") + '" data-act="starter-go" data-to="' + x[2] + '"><b>' + (x[0] ? svgIcon("check") : i + 1) + '</b>' + x[1] + '</button>').join("") +
+      '<span class="flex-1"></span><button type="button" class="btn ghost sm" data-act="starter-hide">' + (left ? "Hide" : "Done") + '</button>';
+  }
+  function showStarter() {
+    return !!db.config.starter && !viewDayIso && diffDays(db.config.starter, todayIso()) < 3 && !document.body.classList.contains("embed-mode");
+  }
 
   function openCleanWizard() {
-    if (!requireProAccess("Activate your Lifetime Key to wipe the 365-day demo playground and launch your clean Day-1 board.")) return;
+    if (!requireProAccess("Enter your key to start your own board.")) return;
     wizardState = {
       step: 1,
       selected: [0, 1, 3, 4],
       preset: db.config.look.preset || "notion-dark",
       grace: !!db.config.graceShield,
       userName: db.config.userName || "",
-      cards: "essentials"
+      cards: "essentials",
+      first: ""
     };
     drawCleanWizardStep();
     openModalById("cleanBoardModal");
@@ -5964,51 +6072,47 @@
     const body = qs("#cleanWizardBody");
     if (wizardState.step === 1) {
       body.innerHTML =
-        '<div><label class="mono-lbl" style="display:block;margin-bottom:5px">YOUR FIRST NAME (OPTIONAL)</label>' +
+        (needsHomeScreenTip() ? '<p class="muted-copy"><strong style="color:var(--ink)">On iPhone or iPad, do this first:</strong> tap Share, then Add to Home Screen, and set up your board in that app. Safari can clear a website\'s saved data if you stay away from it.</p>' : '') +
+        '<div><label class="mono-lbl" for="wizNameInput" style="display:block;margin-bottom:5px">YOUR FIRST NAME (OPTIONAL)</label>' +
         '<input type="text" class="input-field" id="wizNameInput" value="' + escHtml(wizardState.userName) + '" placeholder="e.g. Alex"></div>' +
-        '<div class="mono-lbl" style="margin-top:6px">CHOOSE STARTER GREYSCALE ROUTINES</div>' +
+        '<div class="mono-lbl" style="margin-top:6px">PICK A FEW HABITS TO START. YOU CAN CHANGE THEM LATER.</div>' +
         '<div style="display:flex;flex-direction:column;gap:7px">' +
           STARTER_ROUTINES.map((r, idx) => {
             const on = wizardState.selected.includes(idx);
             return '<button type="button" class="setting-row" data-act="wiz-toggle-routine" data-idx="' + idx + '" style="padding:10px 12px;border-radius:12px;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border-soft)') + ';background:var(--field-bg)">' +
               '<div style="text-align:left"><strong>' + escHtml(r.name) + '</strong><small>' +
-                (r.mode === "boolean" ? "Daily Check-In" : (r.target + " " + r.unit)) + " // " + HABIT_SWATCHES[r.swatch].label + '</small></div>' +
-              '<span class="badge-mono' + (on ? " pro" : "") + '">' + (on ? "SELECTED" : "+ ADD") + '</span>' +
+                (r.mode === "boolean" ? "Yes or no" : (r.target + " minutes")) + (r.days.length === 7 ? ", every day" : ", " + r.days.length + " days a week") + '</small></div>' +
+              '<span class="badge-mono' + (on ? " pro" : "") + '">' + (on ? "ADDED" : "+ ADD") + '</span>' +
             '</button>';
           }).join("") +
         '</div>' +
-        '<button type="button" class="btn go" style="width:100%;margin-top:6px" data-act="wiz-next">Next: Surface &amp; Grace Shield -&gt;</button>';
+        '<button type="button" class="btn go" style="width:100%;margin-top:6px" data-act="wiz-next">Next</button>';
     } else {
       body.innerHTML =
-        '<div class="mono-lbl">CALIBRATED MONOCHROME SURFACE</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
-          ["notion-dark", "obsidian", "paper-grey"].map((k) => {
+        '<div><label class="mono-lbl" for="wizFirstInput" style="display:block;margin-bottom:5px">ANYTHING COMING UP? TYPE IT LIKE A TEXT.</label>' +
+        '<input type="text" class="input-field" id="wizFirstInput" value="' + escHtml(wizardState.first) + '" placeholder="dentist fri 3pm" autocomplete="off"></div>' +
+        '<div class="mono-lbl">PICK A COLOR</div>' +
+        '<div class="wiz-looks">' +
+          ["notion-dark", "obsidian", "paper-grey", "sand", "blush", "sage", "dusk", "mocha"].map((k) => {
             const p = LOOK_PRESETS[k];
             const on = wizardState.preset === k;
-            return '<button type="button" data-act="wiz-pick-look" data-preset="' + k + '" style="padding:12px;border-radius:12px;border:1.5px solid ' + (on ? 'var(--accent)' : 'var(--border-soft)') + ';background:var(--field-bg);text-align:left">' +
-              '<div style="width:24px;height:24px;border-radius:6px;background:' + p.bg + ';border:1px solid #666666;margin-bottom:6px"></div>' +
-              '<div style="font-weight:700;font-size:13px">' + p.name + '</div>' +
-              '<div class="mono-lbl" style="font-size:10px">' + p.bg + '</div>' +
-            '</button>';
+            return '<button type="button" data-act="wiz-pick-look" data-preset="' + k + '" aria-pressed="' + on + '" style="border:1.5px solid ' + (on ? 'var(--accent)' : 'var(--border-soft)') + '">' +
+              '<i style="background:linear-gradient(135deg,' + p.bg + ' 55%,' + (p.tone || p.accent) + ' 55%)"></i>' + p.name.replace("Notion Dark", "Charcoal") + '</button>';
           }).join("") +
         '</div>' +
-        '<div class="mono-lbl">CARDS ON YOUR TODAY PAGE</div>' +
+        '<div class="mono-lbl">HOW MUCH ON YOUR TODAY PAGE?</div>' +
         '<div class="wiz-cards">' +
-          [["essentials", "Essentials", "Recommended. 7 cards: score, Brain Dump, Top 3, agenda, habits, tasks and daily log."], ["all", "All 14", "Adds water, sleep, movement, reading, check-in, counters and compass."]].map(([k, name, desc]) => {
+          [["essentials", "Essentials", "Recommended. Schedule, Top 3, habits, to-dos and a one-line journal."], ["all", "Everything", "Adds water, sleep, movement, reading, mood, day counters and your year."]].map(([k, name, desc]) => {
             const on = wizardState.cards === k;
             return '<button type="button" data-act="wiz-cards" data-cards="' + k + '" aria-pressed="' + on + '" style="border:1.5px solid ' + (on ? 'var(--accent)' : 'var(--border-soft)') + '">' +
               '<strong>' + name + '</strong><span class="muted-copy">' + desc + '</span></button>';
           }).join("") +
         '</div>' +
         '<p class="muted-copy">Turn any card on or off later in Setup.</p>' +
-        '<div class="setting-row" style="padding:12px 14px;border-radius:12px;background:var(--field-bg);border:1px solid var(--border-soft)">' +
-          '<div><strong>Weekly Grace Shield</strong><small>Forgives 1 imperfect day every 7 days so streaks survive busy weeks.</small></div>' +
-          '' + switchHtml(wizardState.grace, "wiz-toggle-grace", "", "Weekly Grace Shield") +
-        '</div>' +
         (!isRealBoard() ? '' : '<p class="muted-copy"><strong style="color:var(--ink)">This replaces everything on your current board.</strong> A snapshot is kept, and you can bring it back under Setup, Restore Earlier Version.</p>') +
         '<div class="flex-row" style="margin-top:6px">' +
-          '<button type="button" class="btn" data-act="wiz-back">&lt;- Back</button>' +
-          '<button type="button" class="btn go flex-1" data-act="wiz-finish">' + (isRealBoard() ? "Replace My Board" : "Wipe Demo") + ' &amp; Launch Clean Board</button>' +
+          '<button type="button" class="btn" data-act="wiz-back">Back</button>' +
+          '<button type="button" class="btn go flex-1" data-act="wiz-finish">' + (isRealBoard() ? "Replace My Board" : "Open My Board") + '</button>' +
         '</div>';
     }
   }
@@ -6033,10 +6137,10 @@
     const commands = [
       view("Go to Today", "1", "today"),
       view("Go to Week and Month Calendar", "2", "week"),
-      view("Go to " + db.config.planYear + " Life Radar & Heatmap", "3", "year"),
+      view("Go to " + db.config.planYear + " Goals & Year View", "3", "year"),
       view("Go to Insights", "6", "insights"),
-      view("Go to Notes Vault", "4", "notes"),
-      view("Go to Setup, Looks & Notion /embed", "5", "setup"),
+      view("Go to Notes", "4", "notes"),
+      view("Go to Setup, Colors & Notion", "5", "setup"),
       { label: "Open Focus Mode", meta: "F", act: "open-focus", attr: "" },
       { label: "Start 25-Minute Sprint With Brown Noise", meta: "TIMER", act: "cmd-noise-sprint", attr: "" },
       { label: "Start 25-Minute Focus Sprint", meta: "TIMER", act: "cmd-sprint", attr: 'data-mins="25"' },
@@ -6049,10 +6153,10 @@
       { label: "Export JSON Backup", meta: "DATA", act: "export-json", attr: "" },
       { label: "Sync With Another Device", meta: "DATA", act: "open-sync", attr: "" },
       { label: "Restore Earlier Version", meta: "DATA", act: "open-snapshots", attr: "" },
-      { label: "Switch Surface: Notion Dark (#191919)", meta: "LOOK", act: "pick-look", attr: 'data-preset="notion-dark"' },
-      { label: "Switch Surface: Obsidian OLED (#0E0E0E)", meta: "LOOK", act: "pick-look", attr: 'data-preset="obsidian"' },
-      { label: "Switch Surface: Paper Grey (#F4F4F4)", meta: "LOOK", act: "pick-look", attr: 'data-preset="paper-grey"' },
-      { label: "Copy Notion /embed Widget URL", meta: "EMBED", act: "copy-embed-url", attr: "" },
+      { label: "Color: Notion Dark", meta: "LOOK", act: "pick-look", attr: 'data-preset="notion-dark"' },
+      { label: "Color: Obsidian", meta: "LOOK", act: "pick-look", attr: 'data-preset="obsidian"' },
+      { label: "Color: Paper Grey", meta: "LOOK", act: "pick-look", attr: 'data-preset="paper-grey"' },
+      { label: "Copy Notion Link", meta: "EMBED", act: "copy-embed-url", attr: "" },
       { label: "Keyboard Shortcuts", meta: "?", act: "open-shortcuts", attr: "" }
     ];
 
@@ -6122,6 +6226,14 @@
     "verify-key"() { verifyLicenseKey(qs("#licenseKeyField").value, false); },
 
     "open-clean-wizard"() { openCleanWizard(); },
+    "starter-hide"() { delete db.config.starter; scheduleSave(); renderScreen(false); },
+    "starter-go"(el) {
+      const to = el.dataset.to;
+      const target = to === "dumpInput" ? qs("#dumpInput") : to === "top3" ? qs('#card-top3 [data-inp="top3-text"]') : qs("#card-habits .slate-habit-row button");
+      if (!target) return;
+      target.closest(".bento-card").scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });
+      target.focus({ preventScroll: true });
+    },
     "wiz-toggle-routine"(el) {
       const nInput = qs("#wizNameInput");
       if (nInput) wizardState.userName = nInput.value.trim();
@@ -6139,14 +6251,15 @@
       wizardState.step = 2;
       drawCleanWizardStep();
     },
-    "wiz-back"() { wizardState.step = 1; drawCleanWizardStep(); },
+    "wiz-back"() { keepWizardFirst(); wizardState.step = 1; drawCleanWizardStep(); },
     "wiz-pick-look"(el) {
+      keepWizardFirst();
       wizardState.preset = el.dataset.preset;
       drawCleanWizardStep();
     },
-    "wiz-cards"(el) { wizardState.cards = el.dataset.cards; drawCleanWizardStep(); },
-    "wiz-toggle-grace"() { wizardState.grace = !wizardState.grace; drawCleanWizardStep(); },
+    "wiz-cards"(el) { keepWizardFirst(); wizardState.cards = el.dataset.cards; drawCleanWizardStep(); },
     "wiz-finish"() {
+      keepWizardFirst();
       const fresh = createFreshDatabase();
       fresh.isDemo = false;
       fresh.config.userName = wizardState.userName;
@@ -6156,7 +6269,15 @@
         .map((i) => Object.assign({ id: makeId() }, STARTER_ROUTINES[i], { days: STARTER_ROUTINES[i].days.slice() }));
       if (wizardState.cards === "essentials") fresh.config.layout.hidden = DEFAULT_CARD_ORDER.filter((cid) => !ESSENTIAL_CARDS.includes(cid));
       closeModalById("cleanBoardModal");
-      replaceWorkspace(fresh, "Before starting a clean board", "Clean Day-1 SLATE Board Ready");
+      fresh.config.starter = todayIso();
+      /* insertQuickEntry writes to the open board, so point it at the new one for a moment */
+      let placed = null;
+      if (wizardState.first) {
+        const current = db;
+        db = fresh;
+        try { placed = insertQuickEntry(wizardState.first); } finally { db = current; }
+      }
+      replaceWorkspace(fresh, "Before starting a clean board", placed ? placementText(placed) : "Your board is ready");
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     },
 
@@ -6187,7 +6308,7 @@
       if (delta > 0) {
         playWaterDropPhysics();
         playUiChime("tap");
-        if (rec.water === db.config.targets.water) showToast("Daily Hydration Target Complete");
+        if (rec.water === db.config.targets.water) showToast("Water goal reached");
       }
     },
     "sleep-step"(el) {
@@ -6549,7 +6670,7 @@
           yearReplayTimer = null;
           yearReplayLimitIso = null;
           renderScreen(false);
-          showToast("365-Day Time-Lapse Complete");
+          showToast("That was your year");
           return;
         }
         yearReplayLimitIso = toIsoDate(shiftDate(jan1, step));
@@ -6667,7 +6788,7 @@
       renderScreen(false);
     },
     "habit-day-tog"(el) {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to customize routine schedules.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to customize routine schedules.")) return;
       const h = db.config.habits.find((x) => x.id === el.dataset.id);
       if (!h) return;
       const dw = Number(el.dataset.dow);
@@ -6680,7 +6801,7 @@
       renderScreen(false);
     },
     "habit-remove"(el) {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to remove sample routines and build your personal stack.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to remove sample routines and build your personal stack.")) return;
       commitSaveNow();
       db.config.habits = db.config.habits.filter((x) => x.id !== el.dataset.id);
       scheduleSave();
@@ -6708,8 +6829,8 @@
       }
     },
     "copy-embed-url"() {
-      if (!requireProAccess("Unlock your Lifetime Key to generate a synced, borderless Notion /embed widget link.")) return;
-      copyTextToClipboard(buildNotionEmbedUrl(), "Copied Notion /embed URL");
+      if (!requireProAccess("Enter your key to generate a synced, borderless Notion /embed widget link.")) return;
+      copyTextToClipboard(buildNotionEmbedUrl(), "Copied. Type /embed in Notion and paste it.");
     },
     "toggle-embed-preview"() {
       document.body.classList.toggle("embed-mode");
@@ -6720,10 +6841,10 @@
       copyTextToClipboard(buildAiWeeklyPrompt(shiftDate(nowDate(), db.weekOffset * 7)), "Copied AI Weekly Review Prompt");
     },
     "copy-ai-year"() {
-      copyTextToClipboard(buildAiYearBlueprintPrompt(), "Copied AI Year Architect Prompt");
+      copyTextToClipboard(buildAiYearBlueprintPrompt(), "Copied. Paste it into your AI chat.");
     },
     "load-ai-blueprint"() {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to load a custom AI setup blueprint.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to load a custom AI setup blueprint.")) return;
       const box = qs("#aiBlueprintBox");
       if (!box) return;
       const err = importAiBlueprintJson(box.value);
@@ -6761,7 +6882,7 @@
       renderScreen(true);
     },
     "import-json-trigger"() {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to restore a personal backup file.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to restore a personal backup file.")) return;
       const f = qs("#jsonBackupFile");
       if (f) f.click();
     },
@@ -6835,7 +6956,7 @@
       }
       scheduleSave();
       renderScreen(false);
-      if (res.bucket === "task") showToast("No time detected; added to Open Task Queue.");
+      if (res.bucket === "task") showToast("No time detected; added to your To-Do List.");
     },
     "add-goal-step"(el) {
       const txt = el.value.trim();
@@ -6848,7 +6969,7 @@
       renderScreen(false);
     },
     "add-habit"(el) {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to add custom greyscale routines.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to add custom greyscale routines.")) return;
       const txt = el.value.trim();
       if (!txt) return;
       db.config.habits.push({
@@ -7016,8 +7137,8 @@
     const open = openTasksSorted(showLaterTasks);
     const doneToday = db.tasks.filter((t) => t.done && t.doneOn === iso);
     const later = db.tasks.filter((t) => !t.done && t.deferUntil && t.deferUntil > iso).length;
-    return renderCardHeader("list", "Open Task Queue", open.length + " open") +
-      '<input type="text" class="input-field" data-preserve data-enter="add-task" aria-label="Add a task" placeholder="Send invoice by fri !high #work">' +
+    return renderCardHeader("list", "To-Do List", open.length + " open") +
+      '<input type="text" class="input-field" data-preserve data-enter="add-task" aria-label="Add a task" placeholder="Add a to-do: pay rent by fri">' +
       (tags.length || later
         ? '<div class="flex-row flex-wrap" style="gap:5px">' +
             tags.map((g) => '<button type="button" class="chip-btn' + (g === taskTagFilter ? " on" : "") + '" data-act="task-tag" data-tag="' + escHtml(g) + '" aria-pressed="' + (g === taskTagFilter) + '">#' + escHtml(g) + '</button>').join("") +
@@ -7038,7 +7159,7 @@
             renderCheckBtn(true, "task-toggle", 'data-id="' + t.id + '"', "tsk_" + t.id) +
             '<span class="row-txt">' + escHtml(t.text) + '</span>' +
           '</div>').join("") ||
-          '<div class="muted-copy" style="padding:10px 0">Queue clear. Anything without a time lands here.</div>') +
+          '<div class="muted-copy" style="padding:10px 0">Nothing here. Anything without a time lands on this list.</div>') +
       '</div>';
   };
 
@@ -7112,7 +7233,7 @@
       '<button type="button" class="icon-btn sm" data-act="week-nav" data-dir="1" aria-label="Next">' + svgIcon("right") + '</button>' +
       segHtml("cal-mode", "mode", [["week", "Week"], ["month", "Month"]], db.calMode) +
       '<div class="flex-1"></div>' +
-      '<input type="text" id="weekQuickInput" class="input-field quick-input" data-preserve data-enter="add-week-plan" aria-label="Quick schedule" placeholder="Quick schedule: product review thu 2pm for 45m">' +
+      '<input type="text" id="weekQuickInput" class="input-field quick-input" data-preserve data-enter="add-week-plan" aria-label="Quick schedule" placeholder="Type it: dentist thu 2pm for 45m">' +
     '</div>';
   }
 
@@ -7451,7 +7572,7 @@
             dueTasks.map((t) => '<div class="list-row"><span class="row-txt">' + escHtml(t.text) + '</span><button type="button" class="btn sm" data-act="shut-task" data-id="' + t.id + '">Due tomorrow</button></div>').join("") + '</div>'
         : '<div class="muted-copy">Nothing left open from today.</div>') +
       '<div><div class="sheet-h">One line about today</div><textarea class="input-field" rows="2" data-inp="shut-journal" placeholder="One sentence worth keeping">' + escHtml(rec.journal) + '</textarea></div>' +
-      '<div><div class="sheet-h">Tomorrow\'s Top 3</div>' + next.top3.map((t, i) => '<input type="text" class="input-field" style="margin-bottom:6px" data-inp="shut-top3" data-idx="' + i + '" aria-label="Outcome ' + (i + 1) + '" value="' + escHtml(t.text) + '" placeholder="' + ["The one that matters most", "Second", "Third"][i] + '">').join("") + '</div>' +
+      '<div><div class="sheet-h">Tomorrow\'s Top 3</div>' + next.top3.map((t, i) => '<input type="text" class="input-field" style="margin-bottom:6px" data-inp="shut-top3" data-idx="' + i + '" aria-label="Top 3, number ' + (i + 1) + '" value="' + escHtml(t.text) + '" placeholder="' + ["The one that matters most", "Second", "Third"][i] + '">').join("") + '</div>' +
       '<button type="button" class="btn go" data-act="shut-done">Close the day</button>');
   }
 
@@ -7752,7 +7873,7 @@
       showToast("Block duplicated.", undoLast);
     },
     "import-ics-trigger"() {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to import your own calendar.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to import your own calendar.")) return;
       qs("#icsFile").click();
     },
     "insight-range"(el) { insightRange = Number(el.dataset.val); renderScreen(false); },
@@ -7830,7 +7951,7 @@
       viewSwap(() => { applyLookTokens(); renderScreen(false); });
     },
     "add-pack"(el) {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to add a planner pack.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to add a planner pack.")) return;
       const pack = PLANNER_PACKS.find((p) => p.id === el.dataset.pack);
       if (!pack) return;
       commitSaveNow();
@@ -7852,7 +7973,7 @@
       showToast("Added " + habits + (habits === 1 ? " habit and " : " habits and ") + blocks + (blocks === 1 ? " repeating block." : " repeating blocks."), undoLast);
     },
     "open-sync"() {
-      if (db.isDemo && !requireProAccess("Unlock your Lifetime Key to move your board between devices.")) return;
+      if (db.isDemo && !requireProAccess("Enter your key to move your board between devices.")) return;
       openSyncSheet();
     },
     async "copy-sync-code"() {
@@ -8406,7 +8527,7 @@
       const valid = await verifyLicenseKey(urlKey, true);
       if (valid) {
         renderScreen(false);
-        showToast("Lifetime Pass Activated");
+        showToast("Unlocked. This planner is yours.");
         if (!isRealBoard() && params.get("embed") !== "1") {
           openCleanWizard();
         }
